@@ -53,12 +53,28 @@
   }
 
   // ───────── UI base ─────────
-  const LOGO = `<img class="logo" src="assets/logo-financerize-branco.svg" alt="Financerize" width="165" height="22" />`;
+  const LOGO = `<img class="logo logo-d" src="assets/logo-financerize-branco.svg" alt="Financerize" width="165" height="22" /><img class="logo logo-l" src="assets/logo-financerize.svg" alt="Financerize" width="165" height="22" />`;
+  // tema claro/escuro: escolha fica salva no aparelho
+  const THEME_KEY = "fz_theme";
+  const getTheme = () => { try { return localStorage.getItem(THEME_KEY) || "dark"; } catch (e) { return "dark"; } };
+  const applyTheme = t => { document.documentElement.dataset.theme = t; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#F3F4FF" : "#070B33"; };
+  applyTheme(getTheme());
+  const SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+  const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>`;
+  const themeBtn = () => { const light = getTheme() === "light"; return `<button class="theme-btn" id="themeBtn" type="button" aria-label="${light ? "Ativar modo escuro" : "Ativar modo claro"}" title="${light ? "Modo escuro" : "Modo claro"}">${light ? MOON : SUN}</button>`; };
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#themeBtn"); if (!b) return;
+    const t = getTheme() === "light" ? "dark" : "light";
+    try { localStorage.setItem(THEME_KEY, t); } catch (err) { /* ok */ }
+    applyTheme(t);
+    b.outerHTML = themeBtn();
+    track("theme_toggle", { theme: t });
+  });
   function shell(inner, opts) {
     opts = opts || {};
     const progress = opts.step ? `<div class="progress" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < opts.step ? "on" : ""}"></i>`).join("")}</div>` : "";
     app.innerHTML = `<div class="screen ${opts.sticky ? "has-sticky" : ""} ${opts.cls || ""}"><div class="wrap ${opts.wide ? "wide" : ""}">
-      <header class="top">${LOGO}${progress}</header>${inner}</div></div>`;
+      <header class="top">${themeBtn()}${LOGO}${progress}</header>${inner}</div></div>`;
     window.scrollTo(0, 0);
   }
   const go = h => { if (location.hash === h) route(); else location.hash = h; };
