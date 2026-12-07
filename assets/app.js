@@ -422,7 +422,7 @@
 
       <section class="cta-card rv" style="--d:.58s">
         <h2>Quer entender como aplicar isso na sua empresa?</h2>
-        <a class="btn cta" href="${wa}" target="_blank" rel="noopener" data-cta="resultado">${ICON.wa} Fale com um especialista</a>
+        <a class="btn cta cta-live" href="${wa}" target="_blank" rel="noopener" data-cta="resultado">${ICON.wa} Fale com um especialista</a>
       </section>
     </main>`, { wide: true });
     app.querySelectorAll("[data-cta]").forEach(el => el.addEventListener("click", () => track("cta_click", { where: el.dataset.cta })));

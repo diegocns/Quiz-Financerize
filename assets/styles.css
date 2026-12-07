@@ -370,3 +370,9 @@ form { display: grid; gap: 14px; }
 .pontos ul { gap: 4px; padding-left: 20px; list-style: disc; }
 .pontos li { display: list-item; padding: 0; background: none !important; border: 0; font-size: 15px; font-weight: 500; color: var(--ink2); }
 .pontos li::marker { color: var(--orange); }
+
+/* CTA final do resultado: pulso + brilho + ícone do WhatsApp balançando */
+.btn.cta-live { position: relative; overflow: hidden; animation: ctaPulse 2.2s ease-in-out infinite; }
+.btn.cta-live::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-20deg); animation: shine 2.8s ease-in-out infinite; }
+.btn.cta-live svg { animation: ring 2.2s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes ring { 0%, 60%, 100% { transform: rotate(0); } 65% { transform: rotate(-14deg); } 72% { transform: rotate(12deg); } 79% { transform: rotate(-8deg); } 86% { transform: rotate(5deg); } }
