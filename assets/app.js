@@ -413,11 +413,6 @@
       <section class="aula rv" style="--d:.48s">
         <div class="aula-head"><span class="tag">${ICON.gift} Seu bônus está a caminho</span></div>
         <h2>Aula completa de gestão financeira com <span class="hl">Gabriel Tarhun</span></h2>
-        <div class="bonus-video" aria-hidden="true">
-          <img class="bv-mark" src="assets/logo-financerize-branco.svg" alt="" />
-          <span class="bonus-play">${ICON.play}</span>
-          <span class="bv-foot"><b>Gestão financeira</b><span>${esc(aula.duracao || "")}</span></span>
-        </div>
         <div class="aula-env">
           <span class="env"><span class="env-ic wa">${ICON.wa}</span>WhatsApp</span>
           <span class="env"><span class="env-ic mail">${ICON.mail}</span>E-mail</span>
