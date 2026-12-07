@@ -85,6 +85,8 @@
     x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>`,
     level: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h4v-5h4v-5h4V5h6"/></svg>`,
     arrow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+    bulb: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/></svg>`,
+    mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`,
     gift: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`
   };
 
@@ -370,8 +372,9 @@
     const primeiro = titleCase((S.contato.nome || "").trim().split(/\s+/)[0] || "");
     const titulo = primeiro ? `<span class="who">${esc(primeiro)}</span>, sua empresa está em` : "Sua empresa está em";
 
-    const trilha = E.NIVEIS.map(n => `<li class="${n.n === d.nivel ? "cur" : n.n < d.nivel ? "past" : ""}"><i></i><span>${n.n === d.nivel ? "Você está aqui" : "Nível " + n.n}</span></li>`).join("");
-    const ajudaHtml = E.ajuda(a, d).map(x => `<li><b>${esc(x.t)}</b><p>${esc(x.d)}</p></li>`).join("");
+    const trilha = E.NIVEIS.map(n => `<li class="${n.n === d.nivel ? "cur" : n.n < d.nivel ? "past" : ""}"><em>${n.n === d.nivel ? "Você está aqui" : ""}</em><i></i><small>Nível ${n.n}</small><span>${esc(n.curto)}</span></li>`).join("");
+    const linhas = E.ajuda(a, d).map(r => `<div class="vs-row"><small>${esc(r.t)}</small><div class="vs-cells"><div class="c no"><span class="vs-ic">${ICON.x}</span><span>${esc(r.hoje)}</span></div><div class="c yes"><span class="vs-ic">${ICON.check}</span><span>${esc(r.com)}</span></div></div></div>`).join("");
+    const dc = E.dica(d), aula = CFG.aula || {};
     const wa = waUrl(E.mensagemWhatsApp(a, empresa || "(não informado)", d));
 
     shell(`<main class="result">
@@ -394,14 +397,33 @@
         <ol class="trilha">${trilha}</ol>
       </section>
 
-      <section class="ajuda rv" style="--d:.26s">
-        <span class="k">Como a Financerize pode ajudar</span>
-        <ul>${ajudaHtml}</ul>
+      <section class="sec rv" style="--d:.26s">
+        <h2>Como a Financerize pode ajudar</h2>
+        <div class="vs">
+          <div class="vs-head"><span class="chip no">Hoje</span><span class="chip yes">Com a Financerize</span></div>
+          ${linhas}
+        </div>
       </section>
 
-      <section class="card next rv" style="--d:.38s"><span class="n-ic">${ICON.arrow}</span><div><b>Próximo nível</b><p>${esc(E.PROXIMO[d.nivel])}</p></div></section>
+      <section class="dica rv" style="--d:.38s">
+        <span class="dica-ic">${ICON.bulb}</span>
+        <div><span class="k">Dica extra</span><b>${esc(dc.t)}</b><p>${esc(dc.d)}</p></div>
+      </section>
 
-      <section class="sent rv" style="--d:.48s"><span class="s-ic">${ICON.wa}</span><p>Enviamos a aula para o seu WhatsApp e para o seu e-mail.</p></section>
+      <section class="aula rv" style="--d:.48s">
+        <div class="aula-head"><span class="tag">${ICON.gift} Seu bônus está a caminho</span></div>
+        <h2>Aula completa de gestão financeira com <span class="hl">Gabriel Tarhun</span></h2>
+        <div class="bonus-video" aria-hidden="true">
+          <img class="bv-mark" src="assets/logo-financerize-branco.svg" alt="" />
+          <span class="bonus-play">${ICON.play}</span>
+          <span class="bv-foot"><b>Gestão financeira</b><span>${esc(aula.duracao || "")}</span></span>
+        </div>
+        <div class="aula-env">
+          <span class="env"><span class="env-ic wa">${ICON.wa}</span>WhatsApp<span class="env-ok">${ICON.check}</span></span>
+          <span class="env"><span class="env-ic mail">${ICON.mail}</span>E-mail<span class="env-ok">${ICON.check}</span></span>
+        </div>
+        <p class="aula-note">Fique de olho: a aula chega em instantes. Assista antes de falar com o especialista e aproveite ainda mais a conversa.</p>
+      </section>
 
       <section class="cta-card rv" style="--d:.58s">
         <h2>Quer entender como aplicar isso na sua empresa?</h2>

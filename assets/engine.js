@@ -281,13 +281,26 @@
 
   // ───────── como a Financerize pode ajudar (sem indicar produto) ─────────
   const AJUDA = {
-    controle: { t: "Controle & Processos", d: "Entradas, saídas e conciliação organizadas, para os números baterem com o banco." },
-    tempo: { t: "Rotina & Tempo", d: "O operacional do financeiro sai das suas mãos e o seu tempo volta para o negócio." },
-    fechamento: { t: "Fechamento & Lucro real", d: "Fechamento mensal com DRE para saber quanto a empresa realmente lucra." },
-    rentab: { t: "Rentabilidade", d: "Margem por cliente e serviço para saber onde a empresa ganha mais." },
-    previsao: { t: "Previsibilidade de caixa", d: "Fluxo de caixa projetado para enxergar os próximos meses com antecedência." },
-    decisao: { t: "Indicadores & Decisão", d: "Indicadores claros para decidir contratações e investimentos com base nos números." }
+    controle: { t: "Controle", com: "Entradas, saídas e conciliação organizadas, batendo com o banco" },
+    tempo: { t: "Tempo", com: "O operacional sai das suas mãos e o tempo volta para o negócio" },
+    fechamento: { t: "Fechamento", com: "Mês fechado com DRE e o lucro real à vista" },
+    rentab: { t: "Rentabilidade", com: "Margem por cliente e serviço para saber onde ganhar mais" },
+    previsao: { t: "Caixa", com: "Fluxo de caixa projetado para os próximos meses" },
+    decisao: { t: "Decisões", com: "Indicadores claros para contratar e investir com segurança" }
   };
+  function hojeDe(k, a, d) {
+    const tem = x => d.situacoes.includes(x);
+    switch (k) {
+      case "controle": return tem("mistura") ? "Dinheiro da empresa misturado com o pessoal" : a.frase === "a" ? "Controle só pelo saldo do banco" : a.frase === "b" ? "Registros atrasados que não batem com o banco" : "Controle sem um processo definido";
+      case "tempo": return tem("horas") ? "Mais de 5h por semana em tarefas manuais" : a.quem === "eu" ? "Você acumulando o financeiro com todo o resto" : "Sócio ou familiar acumulando funções";
+      case "fechamento": return a.frase === "c" ? "Mês fechado sem o lucro real" : a.quem === "lancador" ? "Alguém lança, mas ninguém analisa" : a.quem === "contador" ? "Contador cuida só do fiscal" : a.quem === "bpo" ? "Terceirizado que pouco informa" : "Sem DRE todo mês";
+      case "rentab": return d.servico === false ? "Sem saber quais produtos dão mais lucro" : "Sem saber quais clientes ou serviços dão mais lucro";
+      case "previsao": return "Caixa sem previsão para os próximos meses";
+      case "decisao": return tem("feeling") ? "Contratações e investimentos no feeling" : a.frase === "d" ? "DRE pronta, mas pouco usada para planejar" : "Crescimento sem metas e projeções";
+    }
+    return "";
+  }
+  // Tabela "Hoje x Com a Financerize": até 4 linhas, escolhidas pelas respostas (sem indicar produto)
   function ajuda(a, d) {
     const p = { controle: 0, tempo: 0, fechamento: 0, rentab: 0, previsao: 0, decisao: 0 };
     const tem = k => d.situacoes.includes(k);
@@ -296,17 +309,26 @@
     if (tem("horas")) p.tempo += 3;
     if (a.quem === "eu" || a.quem === "socio") p.tempo += 2;
     if (a.frase === "c") p.fechamento += 3;
-    if (a.quem === "lancador" || a.quem === "contador" || a.quem === "bpo") p.fechamento += 1;
+    if (a.quem === "lancador" || a.quem === "contador" || a.quem === "bpo") p.fechamento += 2;
     if (tem("rentab")) p.rentab += 3;
     if (tem("previsao")) p.previsao += 3;
     if (tem("feeling")) p.decisao += 3;
     if (a.frase === "d" || a.frase === "e") { p.decisao += 2; p.previsao += 1; }
-    const base = { 1: ["controle", "tempo", "fechamento"], 2: ["controle", "fechamento", "tempo"], 3: ["fechamento", "rentab", "decisao"], 4: ["decisao", "previsao", "rentab"] }[d.nivel];
+    const base = { 1: ["controle", "tempo", "fechamento", "previsao"], 2: ["controle", "fechamento", "tempo", "previsao"], 3: ["fechamento", "rentab", "decisao", "previsao"], 4: ["decisao", "previsao", "rentab", "fechamento"] }[d.nivel];
     base.forEach((k, i) => { p[k] += 0.5 - i * 0.1; });
-    const out = Object.keys(p).sort((x, y) => p[y] - p[x]).slice(0, 3).map(k => Object.assign({ id: k }, AJUDA[k]));
-    if (d.servico === false) out.forEach(o => { if (o.id === "rentab") o.d = "Margem por produto para saber onde a empresa ganha mais."; });
+    const out = Object.keys(p).sort((x, y) => p[y] - p[x]).slice(0, 4).map(k => ({ id: k, t: AJUDA[k].t, hoje: hojeDe(k, a, d), com: AJUDA[k].com }));
+    if (d.servico === false) out.forEach(o => { if (o.id === "rentab") o.com = "Margem por produto para saber onde ganhar mais"; });
     return out;
   }
+
+  // Dica extra para chegar ao próximo nível
+  const DICA = {
+    1: { t: "Para chegar à Gestão em Desenvolvimento", d: "Registre todas as entradas e saídas e concilie com o banco toda semana. É o primeiro passo para os números serem confiáveis." },
+    2: { t: "Para chegar à Gestão Estruturada", d: "Mantenha os lançamentos em dia e feche o mês com DRE. Assim você descobre quanto a empresa realmente lucra." },
+    3: { t: "Para chegar à Gestão Estratégica", d: "Use a DRE para projetar o caixa dos próximos meses e acompanhar a margem. É aí que os números passam a guiar as decisões." },
+    4: { t: "Para se manter no topo", d: "Revise margem e caixa projetado todo mês e transforme os números em metas. Crescer sem perder o controle é o próximo desafio." }
+  };
+  const dica = d => DICA[d.nivel];
 
   function mensagemWhatsApp(a, empresa, d) {
     const sit = d.situacoes.map(k => "- " + situacaoLabel(k, d.servico)).join("\n");
@@ -314,5 +336,5 @@
       (sit ? `\n\nSituações da rotina:\n${sit}` : "") + `\n\nQuero falar com um especialista.`;
   }
 
-  window.FZ_ENGINE = { descricao, ajuda, Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
+  window.FZ_ENGINE = { descricao, ajuda, dica, Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
 })();
