@@ -381,3 +381,15 @@ form { display: grid; gap: 14px; }
 .outro-box[hidden] { display: none; }
 .outro-box textarea { resize: vertical; min-height: 84px; }
 .outro-count { display: block; text-align: right; font-size: 12px; color: var(--mute); margin-top: 4px; }
+
+/* confirmação do WhatsApp no card da aula */
+.tel-conf { display: grid; gap: 8px; justify-items: center; width: 100%; max-width: 440px; }
+.tel-show { font-size: 14.5px; color: var(--ink2); margin: 0; }
+.tel-show b { color: var(--ink); white-space: nowrap; }
+.tel-link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--blue-l); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tel-form { display: flex; gap: 8px; width: 100%; }
+.tel-form[hidden] { display: none; }
+.tel-form .input { flex: 1; min-width: 0; padding: 11px 14px; }
+.tel-form .btn { width: auto; padding: 11px 18px; flex: none; }
+.tel-conf .hint:empty { display: none; }
+[data-theme="light"] .tel-link { color: var(--blue); }

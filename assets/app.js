@@ -54,9 +54,10 @@
 
   // ───────── UI base ─────────
   const LOGO = `<img class="logo logo-d" src="assets/logo-financerize-branco.svg" alt="Financerize" width="165" height="22" /><img class="logo logo-l" src="assets/logo-financerize.svg" alt="Financerize" width="165" height="22" />`;
-  // tema claro/escuro: escolha fica salva no aparelho
+  // tema claro/escuro: escuro é o padrão; a escolha vale só para a visita atual
   const THEME_KEY = "fz_theme";
-  const getTheme = () => { try { return localStorage.getItem(THEME_KEY) || "dark"; } catch (e) { return "dark"; } };
+  try { localStorage.removeItem(THEME_KEY); } catch (e) { /* limpa escolha antiga salva no aparelho */ }
+  const getTheme = () => { try { return sessionStorage.getItem(THEME_KEY) || "dark"; } catch (e) { return "dark"; } };
   const applyTheme = t => { document.documentElement.dataset.theme = t; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#F3F4FF" : "#070B33"; };
   applyTheme(getTheme());
   const SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
@@ -65,7 +66,7 @@
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("#themeBtn"); if (!b) return;
     const t = getTheme() === "light" ? "dark" : "light";
-    try { localStorage.setItem(THEME_KEY, t); } catch (err) { /* ok */ }
+    try { sessionStorage.setItem(THEME_KEY, t); } catch (err) { /* ok */ }
     applyTheme(t);
     b.outerHTML = themeBtn();
     track("theme_toggle", { theme: t });
@@ -330,7 +331,7 @@
     const a = S.answers, i = S.cnpjInfo || {}, d = E.diagnosticar(a, servico());
     return {
       schemaVersion: "2.0", lead_id: S.id, timestamp: new Date().toISOString(),
-      contato: { nome: S.contato.nome, cnpj: S.contato.cnpj, email: S.contato.email, whatsapp: S.contato.whatsapp },
+      contato: { nome: S.contato.nome, cnpj: S.contato.cnpj, email: S.contato.email, whatsapp: S.contato.whatsapp, whatsapp_corrigido: S.contato.whatsapp_corrigido || "" },
       empresa: { razao_social: i.razao || "", nome_fantasia: i.fantasia || "", uf: i.uf || "", cidade: i.cidade || "", cnae: i.cnae || "", cnae_descricao: i.cnaeDesc || "", porte: i.porte || "", situacao: i.situacao || "", abertura: i.abertura || "", prestaServico: servico(), consulta_ok: !i.falhaConsulta },
       respostas: { quem: a.quem, frase: a.frase, situacoes: a.situacoes, faturamento: a.faturamento, passo: a.passo },
       respostas_texto: { quem: E.optLabel("quem", a.quem), frase: a.frase === "outro" ? "Outro: " + (a.frase_outro || "") : E.optLabel("frase", a.frase), situacoes: (a.situacoes || []).map(k => E.optLabel("situacoes", k)), faturamento: E.optLabel("faturamento", a.faturamento), passo: E.optLabel("passo", a.passo) },
@@ -338,6 +339,12 @@
       aula: { titulo: (CFG.aula || {}).titulo || "", url: (CFG.aula || {}).url || "" },
       utm: S.utm, meta: { fbp: cookie("_fbp"), fbc: cookie("_fbc") }, page_url: location.origin + location.pathname
     };
+  }
+  function sendCorrecao() {
+    const ev = { schemaVersion: "2.0", evento: "whatsapp_corrigido", lead_id: S.id, timestamp: new Date().toISOString(), whatsapp_original: S.contato.whatsapp, whatsapp_corrigido: S.contato.whatsapp_corrigido };
+    track("whatsapp_corrigido", {});
+    if (!CFG.webhookUrl) { console.info("[Financerize quiz] webhook desligado. Correção que seria enviada:", ev); return; }
+    try { fetch(CFG.webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ev), keepalive: true }).catch(() => {}); } catch (e) { /* ok */ }
   }
   function sendLead() {
     const lead = buildLead();
@@ -422,6 +429,14 @@
           <span class="env"><span class="env-ic wa">${ICON.wa}</span>WhatsApp</span>
           <span class="env"><span class="env-ic mail">${ICON.mail}</span>E-mail</span>
         </div>
+        <div class="tel-conf" id="telConf">
+          <p class="tel-show">Enviamos para <b id="telAtual">${esc(S.contato.whatsapp_corrigido || S.contato.whatsapp || "")}</b> · <button type="button" class="tel-link" id="telEdit">Não é esse número? Corrigir</button></p>
+          <div class="tel-form" id="telForm" hidden>
+            <input class="input" id="telNovo" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" />
+            <button type="button" class="btn" id="telSalvar">Salvar</button>
+          </div>
+          <span class="hint" id="telHint"></span>
+        </div>
         <p class="aula-note">Fique de olho: a aula chega em instantes. Assista antes de falar com o especialista e aproveite ainda mais a conversa.</p>
       </section>
 
@@ -431,6 +446,24 @@
       </section>
     </main>`, { wide: true });
     app.querySelectorAll("[data-cta]").forEach(el => el.addEventListener("click", () => track("cta_click", { where: el.dataset.cta })));
+
+    // confirmação do WhatsApp: o lead pode corrigir; guardamos o original e o corrigido
+    const telForm = $("telForm"), telNovo = $("telNovo"), telHint = $("telHint");
+    $("telEdit").onclick = () => { telForm.hidden = false; telNovo.value = $("telAtual").textContent; telNovo.focus(); telNovo.select(); };
+    telNovo.oninput = () => { telNovo.value = maskTel(telNovo.value); telNovo.classList.remove("err"); telHint.textContent = ""; telHint.className = "hint"; };
+    telNovo.onkeydown = e => { if (e.key === "Enter") $("telSalvar").click(); };
+    $("telSalvar").onclick = () => {
+      const t = telNovo.value.replace(/\D/g, "");
+      if (t.length < 10 || (t.length === 11 && t[2] !== "9")) { telNovo.classList.add("err"); telHint.textContent = "Informe um WhatsApp com DDD."; telHint.className = "hint bad"; return; }
+      const novo = maskTel(t);
+      telForm.hidden = true;
+      if (novo !== (S.contato.whatsapp_corrigido || S.contato.whatsapp)) {
+        S.contato.whatsapp_corrigido = novo; save();
+        $("telAtual").textContent = novo;
+        sendCorrecao();
+      }
+      telHint.textContent = "Pronto! A aula vai para esse número."; telHint.className = "hint ok";
+    };
 
     // contagem do score e barra
     const n = $("scn"), bar = $("scb"), alvo = d.score;
