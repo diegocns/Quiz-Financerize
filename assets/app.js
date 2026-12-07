@@ -238,28 +238,40 @@
     let lastCnpj = "", seq = 0;
     const digits = () => $("cnpj").value.replace(/\D/g, "");
     const infoOk = d => !!(S.cnpjInfo && S.cnpjInfo.cnpj === d && !S.cnpjInfo.falhaConsulta);
-    const runLookup = force => {
+    const okCard = info => {
+      const nome = titleCase(info.fantasia || info.razao) || "CNPJ encontrado";
+      const razao = info.razao && titleCase(info.razao) !== nome ? info.razao : "";
+      const local = [titleCase(info.cidade), info.uf].filter(Boolean).join("/");
+      const sub = [razao, local].filter(Boolean).join(" · ");
+      const h = $("h-cnpj");
+      h.className = "hint ok cnpj-ok";
+      h.innerHTML = `<span class="ck">${ICON.check}</span><span><b>${esc(nome)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>`;
+    };
+    const INCOMPLETO = "CNPJ incompleto. Informe os 14 números de um CNPJ válido.";
+    const INVALIDO = "CNPJ inválido. Confira os números e informe um CNPJ válido.";
+    const runLookup = (force, blur) => {
       const d = digits();
-      if (d.length < 14) { lookupP = null; lastCnpj = ""; hint("cnpj", ""); return; }
-      if (!cnpjValido(d)) { lookupP = null; lastCnpj = ""; hint("cnpj", "CNPJ inválido", "bad"); return; }
+      if (!d.length) { lookupP = null; lastCnpj = ""; hint("cnpj", blur ? "Informe o CNPJ da empresa." : "", blur ? "bad" : ""); return; }
+      if (d.length < 14) { lookupP = null; lastCnpj = ""; hint("cnpj", blur ? INCOMPLETO : "", blur ? "bad" : ""); if (blur) $("cnpj").classList.add("err"); return; }
+      if (!cnpjValido(d)) { lookupP = null; lastCnpj = ""; hint("cnpj", INVALIDO, "bad"); $("cnpj").classList.add("err"); return; }
       if (d === lastCnpj && !force) return;
-      if (infoOk(d) && !force) { lastCnpj = d; hint("cnpj", "✓ " + (empresaNome() || "CNPJ encontrado"), "ok"); return; }
+      if (infoOk(d) && !force) { lastCnpj = d; okCard(S.cnpjInfo); return; }
       lastCnpj = d; S.cnpjInfo = null; hint("cnpj", "Consultando CNPJ…");
       const my = ++seq;
       lookupP = lookupCnpj(d).then(info => {
         if (my !== seq) return null;
         info.cnpj = d; info.servico = E.prestaServico(info.cnae); S.cnpjInfo = info; save();
-        const nome = titleCase(info.fantasia || info.razao);
-        hint("cnpj", nome ? "✓ " + nome : "✓ CNPJ encontrado", "ok");
+        okCard(info);
         return info;
       }).catch(err => {
         if (my !== seq) return null;
-        const nf = !!(err && err.notFound);
-        hint("cnpj", nf ? "CNPJ não encontrado. Confira os números." : "", nf ? "bad" : "");
+        if (err && err.notFound) { hint("cnpj", "CNPJ não encontrado na Receita. Confira os números e informe um CNPJ válido.", "bad"); $("cnpj").classList.add("err"); }
+        else hint("cnpj", "Não conseguimos consultar o CNPJ agora, mas você pode continuar.");
         return null;
       });
     };
     $("cnpj").oninput = e => { e.target.value = maskCnpj(e.target.value); e.target.classList.remove("err"); runLookup(); };
+    $("cnpj").onblur = () => runLookup(false, true);
     $("whatsapp").oninput = e => { e.target.value = maskTel(e.target.value); e.target.classList.remove("err"); };
     ["nome", "email"].forEach(id => { $(id).oninput = e => e.target.classList.remove("err"); });
     runLookup();
@@ -269,7 +281,7 @@
       const tel = v.whatsapp.replace(/\D/g, "");
       const errs = {
         nome: v.nome.replace(/\s/g, "").length < 3 ? "Informe seu nome" : "",
-        cnpj: !cnpjValido(v.cnpj) ? "Informe um CNPJ válido" : "",
+        cnpj: !v.cnpj ? "Informe o CNPJ da empresa." : v.cnpj.replace(/\D/g, "").length < 14 ? INCOMPLETO : !cnpjValido(v.cnpj) ? INVALIDO : "",
         email: !emailOk(v.email) ? "Informe um e-mail válido" : "",
         whatsapp: tel.length < 10 || (tel.length === 11 && tel[2] !== "9") ? "Informe um WhatsApp com DDD" : ""
       };
