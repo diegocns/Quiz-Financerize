@@ -53,7 +53,7 @@
   }
 
   // ───────── UI base ─────────
-  const LOGO = `<img class="logo" src="assets/logo-financerize.svg" alt="Financerize" width="165" height="22" />`;
+  const LOGO = `<img class="logo" src="assets/logo-financerize-branco.svg" alt="Financerize" width="165" height="22" />`;
   function shell(inner, opts) {
     opts = opts || {};
     const progress = opts.step ? `<div class="progress" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < opts.step ? "on" : ""}"></i>`).join("")}</div>` : "";
@@ -93,28 +93,40 @@
   window.addEventListener("hashchange", route);
 
   // ───────── intro ─────────
+  const ROT = ["Diagnóstico financeiro gratuito", "Leva menos de 2 minutos", "Resultado na hora", "Aula bônus no WhatsApp e no e-mail"];
+  let rotTimer = null;
+  function startRotator() {
+    clearInterval(rotTimer);
+    if (reduce()) return;
+    let i = 0;
+    rotTimer = setInterval(() => {
+      const el = $("rot"); if (!el) return clearInterval(rotTimer);
+      el.classList.add("out");
+      setTimeout(() => { i = (i + 1) % ROT.length; el.textContent = ROT[i]; el.classList.remove("out"); }, 280);
+    }, 3200);
+  }
   function renderIntro() {
     track("page_view");
     const aula = CFG.aula || {};
     shell(`<main class="intro fade">
-      <span class="icp">Para empresas de prestação de serviço que faturam a partir de R$60 mil por mês</span>
+      <span class="eyebrow live"><i class="pulse"></i><span class="rot" id="rot">${ROT[0]}</span></span>
       <h1>Descubra em que nível está o <span class="hl">financeiro da sua empresa</span></h1>
       <p class="lead">Em 2 minutos, faça o diagnóstico gratuito e veja, ponto a ponto, o que você precisa ajustar no financeiro para ter mais controle e lucro.</p>
+      <div class="icp"><span class="icp-ic">${ICON.level}</span><span>Para empresas que faturam <b>a partir de R$60 mil por mês</b></span></div>
+      <button class="btn cta" id="start" type="button">Começar meu diagnóstico ${ICON.arrow}</button>
 
       <section class="bonus" aria-label="Bônus">
-        <div class="bonus-thumb" aria-hidden="true">
+        <span class="tag">${ICON.gift} Bônus ao concluir</span>
+        <h2>Aula de gestão financeira com <span class="hl">Gabriel Tarhun</span></h2>
+        <p>Enviamos a aula completa no seu WhatsApp e no seu e-mail.</p>
+        <div class="bonus-video" aria-hidden="true">
+          <img class="bv-mark" src="assets/logo-financerize-branco.svg" alt="" />
           <span class="bonus-play">${ICON.play}</span>
-          <span class="bonus-dur">${esc(aula.duracao || "")}</span>
-        </div>
-        <div class="bonus-body">
-          <span class="tag">${ICON.gift} Bônus</span>
-          <h2>${esc(aula.titulo || "Aula de gestão financeira")}</h2>
-          <p>Ao concluir, enviamos a aula completa no seu WhatsApp e no seu e-mail.</p>
+          <span class="bv-foot"><b>Gestão financeira</b><span>${esc(aula.duracao || "")}</span></span>
         </div>
       </section>
-
-      <button class="btn cta" id="start" type="button">Começar diagnóstico</button>
     </main>`, { cls: "is-intro" });
+    startRotator();
     $("start").onclick = () => {
       if (!S.started) { S.started = true; save(); track("wizard_start"); }
       go("#/p/" + STEPS[0]);

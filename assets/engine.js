@@ -46,7 +46,8 @@
         { id: "30a60", label: "R$30 mil a R$60 mil" },
         { id: "60a100", label: "R$60 mil a R$100 mil" },
         { id: "100a200", label: "R$100 mil a R$200 mil" },
-        { id: "200mais", label: "Acima de R$200 mil" }
+        { id: "200a500", label: "R$200 mil a R$500 mil" },
+        { id: "500mais", label: "Acima de R$500 mil" }
       ]
     },
     passo: {
@@ -54,7 +55,7 @@
       options: [
         { id: "sistema", label: "Ter um sistema para eu mesmo organizar o financeiro" },
         { id: "rotina", label: "Ter alguém cuidando da rotina financeira por mim" },
-        { id: "numeros", label: "Ter números confiáveis e o mês fechado todo mês" },
+        { id: "numeros", label: "Ter fechamento mensal com lucro real e números confiáveis" },
         { id: "direcao", label: "Ter direção para crescer: planejamento, caixa e rentabilidade" },
         { id: "entender", label: "Por enquanto, só entender meu cenário" }
       ]
@@ -132,9 +133,10 @@
     if (fat === "ate30") add("sistema", 2, "faturamento até 30 mil");
     if (fat === "30a60") add("sistema", 1, "faturamento 30 a 60 mil");
     if (fat === "100a200") add("controller", 1, "faturamento 100 a 200 mil");
-    if (fat === "200mais") { add("controller", 1, "faturamento acima de 200 mil"); add("cfo", 2, "faturamento acima de 200 mil"); }
+    if (fat === "200a500") { add("controller", 1, "faturamento 200 a 500 mil"); add("cfo", 1, "faturamento 200 a 500 mil"); }
+    if (fat === "500mais") { add("controller", 1, "faturamento acima de 500 mil"); add("cfo", 2, "faturamento acima de 500 mil"); }
     if (nivel === 1 && fat === "60a100") add("bpo", 1, "porte já pede alguém na rotina");
-    if (nivel === 1 && (fat === "100a200" || fat === "200mais")) add("bpo", 3, "porte já pede alguém na rotina");
+    if (nivel === 1 && (fat === "100a200" || fat === "200a500" || fat === "500mais")) add("bpo", 3, "porte já pede alguém na rotina");
 
     const desejo = PASSO_PROD[a.passo] || null;
     if (desejo) add(desejo, 2, "próximo passo escolhido");
