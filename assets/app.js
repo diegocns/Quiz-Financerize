@@ -382,6 +382,7 @@
         <span class="eyebrow">Seu diagnóstico</span>
         <h1>${titulo} <span class="hl">${esc(d.nivelInfo.nome)}</span></h1>
         <p class="lead">${esc(E.descricao(a, d))}</p>
+        ${E.pontos(a, d).length ? `<div class="pontos"><span class="k">Pontos de atenção</span><ul>${E.pontos(a, d).map(t => `<li><span class="p-ic">!</span>${esc(t)}</li>`).join("")}</ul></div>` : ""}
       </section>
 
       <section class="card score-card rv" style="--d:.12s">
@@ -393,7 +394,6 @@
           <div class="sc-niv"><span class="k">Nível de maturidade</span><b>${esc(d.nivelInfo.nome)}</b></div>
         </div>
         <div class="sc-bar"><i id="scb" data-w="${d.score}"></i></div>
-        <p class="sc-note">Faltam ${100 - d.score} pontos para chegar a 100</p>
         <ol class="trilha">${trilha}</ol>
       </section>
 
@@ -419,8 +419,8 @@
           <span class="bv-foot"><b>Gestão financeira</b><span>${esc(aula.duracao || "")}</span></span>
         </div>
         <div class="aula-env">
-          <span class="env"><span class="env-ic wa">${ICON.wa}</span>WhatsApp<span class="env-ok">${ICON.check}</span></span>
-          <span class="env"><span class="env-ic mail">${ICON.mail}</span>E-mail<span class="env-ok">${ICON.check}</span></span>
+          <span class="env"><span class="env-ic wa">${ICON.wa}</span>WhatsApp</span>
+          <span class="env"><span class="env-ic mail">${ICON.mail}</span>E-mail</span>
         </div>
         <p class="aula-note">Fique de olho: a aula chega em instantes. Assista antes de falar com o especialista e aproveite ainda mais a conversa.</p>
       </section>

@@ -271,12 +271,11 @@
   function descricao(a, d) {
     const base = d.rebaixado ? "Pela sua rotina, a empresa ainda está um degrau abaixo do que descreveu" : (NIVEL_CURTO[a.frase] || "");
     const quem = !d.rebaixado && QUEM_CURTO[a.quem] ? `, ${QUEM_CURTO[a.quem]}` : "";
-    const sits = d.situacoes.map(k => k === "rentab" && d.servico === false ? "lucro por produto sem clareza" : SIT_CURTA[k]).filter(Boolean);
-    let pontos = "";
-    if (sits.length === 1) pontos = ` Ponto de atenção: ${sits[0]}.`;
-    else if (sits.length === 2) pontos = ` Pontos de atenção: ${sits[0]} e ${sits[1]}.`;
-    else if (sits.length > 2) pontos = ` Pontos de atenção: ${sits[0]}, ${sits[1]} e outros ${sits.length - 2}.`;
-    return `${base}${quem}.${pontos}`;
+    return `${base}${quem}.`;
+  }
+
+  function pontos(a, d) {
+    return d.situacoes.map(k => k === "rentab" && d.servico === false ? "lucro por produto sem clareza" : SIT_CURTA[k]).filter(Boolean).map(t => t.charAt(0).toUpperCase() + t.slice(1));
   }
 
   // ───────── como a Financerize pode ajudar (sem indicar produto) ─────────
@@ -323,9 +322,9 @@
 
   // Dica extra para chegar ao próximo nível
   const DICA = {
-    1: { t: "Para chegar à Gestão em Desenvolvimento", d: "Registre todas as entradas e saídas e concilie com o banco toda semana. É o primeiro passo para os números serem confiáveis." },
-    2: { t: "Para chegar à Gestão Estruturada", d: "Mantenha os lançamentos em dia e feche o mês com DRE. Assim você descobre quanto a empresa realmente lucra." },
-    3: { t: "Para chegar à Gestão Estratégica", d: "Use a DRE para projetar o caixa dos próximos meses e acompanhar a margem. É aí que os números passam a guiar as decisões." },
+    1: { t: "Para chegar ao próximo nível", d: "Registre todas as entradas e saídas e concilie com o banco toda semana. É o primeiro passo para os números serem confiáveis." },
+    2: { t: "Para chegar ao próximo nível", d: "Mantenha os lançamentos em dia e feche o mês com DRE. Assim você descobre quanto a empresa realmente lucra." },
+    3: { t: "Para chegar ao próximo nível", d: "Use a DRE para projetar o caixa dos próximos meses e acompanhar a margem. É aí que os números passam a guiar as decisões." },
     4: { t: "Para se manter no topo", d: "Revise margem e caixa projetado todo mês e transforme os números em metas. Crescer sem perder o controle é o próximo desafio." }
   };
   const dica = d => DICA[d.nivel];
@@ -336,5 +335,5 @@
       (sit ? `\n\nSituações da rotina:\n${sit}` : "") + `\n\nQuero falar com um especialista.`;
   }
 
-  window.FZ_ENGINE = { descricao, ajuda, dica, Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
+  window.FZ_ENGINE = { descricao, pontos, ajuda, dica, Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
 })();
