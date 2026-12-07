@@ -112,7 +112,6 @@
       <span class="eyebrow live"><i class="pulse"></i><span class="rot" id="rot">${ROT[0]}</span></span>
       <h1>Descubra em que nível está o <span class="hl">financeiro da sua empresa</span></h1>
       <p class="lead">Em 2 minutos, faça o diagnóstico gratuito e veja, ponto a ponto, o que você precisa ajustar no financeiro para ter mais controle e lucro.</p>
-      <div class="icp"><span class="icp-ic">${ICON.level}</span><span>Para empresas que faturam <b>a partir de R$60 mil por mês</b></span></div>
       <button class="btn cta" id="start" type="button">Começar meu diagnóstico ${ICON.arrow}</button>
 
       <section class="bonus" aria-label="Bônus">
