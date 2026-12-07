@@ -370,7 +370,7 @@
     track("result_view", { nivel: d.nivel, score: d.score });
     const empresa = empresaNome();
     const primeiro = titleCase((S.contato.nome || "").trim().split(/\s+/)[0] || "");
-    const titulo = primeiro ? `<span class="who">${esc(primeiro)}</span>, sua empresa está em` : "Sua empresa está em";
+    const titulo = primeiro ? `<span class="who">${esc(primeiro)}</span>, sua empresa está no nível de` : "Sua empresa está no nível de";
 
     const trilha = E.NIVEIS.map(n => `<li class="${n.n === d.nivel ? "cur" : n.n < d.nivel ? "past" : ""}"><em>${n.n === d.nivel ? "Você está aqui" : ""}</em><i></i><small>Nível ${n.n}</small><span>${esc(n.curto)}</span></li>`).join("");
     const linhas = E.ajuda(a, d).map(r => `<div class="vs-row"><small>${esc(r.t)}</small><div class="vs-cells"><div class="c no"><span class="vs-ic">${ICON.x}</span><span>${esc(r.hoje)}</span></div><div class="c yes"><span class="vs-ic">${ICON.check}</span><span>${esc(r.com)}</span></div></div></div>`).join("");
@@ -382,7 +382,7 @@
         <span class="eyebrow">Seu diagnóstico</span>
         <h1>${titulo} <span class="hl">${esc(d.nivelInfo.nome)}</span></h1>
         <p class="lead">${esc(E.descricao(a, d))}</p>
-        ${E.pontos(a, d).length ? `<div class="pontos"><span class="k">Pontos de atenção</span><ul>${E.pontos(a, d).map(t => `<li><span class="p-ic">!</span>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+        ${E.pontos(a, d).length ? `<div class="pontos"><span class="k">Pontos de atenção</span><ul>${E.pontos(a, d).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
       </section>
 
       <section class="card score-card rv" style="--d:.12s">

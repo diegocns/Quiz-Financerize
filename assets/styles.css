@@ -365,3 +365,8 @@ form { display: grid; gap: 14px; }
 .pontos li { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; padding: 10px 12px; border-radius: 12px; background: rgba(255, 92, 92, .08); border: 1px solid rgba(255, 92, 92, .25); }
 .p-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #FF5C5C; color: #fff; font-size: 13px; font-weight: 800; }
 [data-theme="light"] .pontos li { background: #FFF1F1; border-color: #F7C4C4; }
+
+/* pontos de atenção simples */
+.pontos ul { gap: 4px; padding-left: 20px; list-style: disc; }
+.pontos li { display: list-item; padding: 0; background: none !important; border: 0; font-size: 15px; font-weight: 500; color: var(--ink2); }
+.pontos li::marker { color: var(--orange); }
