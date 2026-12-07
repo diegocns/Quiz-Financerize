@@ -91,7 +91,7 @@
   };
 
   // ───────── rotas ─────────
-  const answered = q => { const v = S.answers[q]; return q === "situacoes" ? Array.isArray(v) && v.length > 0 : !!v; };
+  const answered = q => { const v = S.answers[q]; if (v === "outro") return (S.answers[q + "_outro"] || "").trim().length >= 3; return q === "situacoes" ? Array.isArray(v) && v.length > 0 : !!v; };
   function firstMissing(upTo) { for (const q of STEPS) { if (q === upTo) return null; if (!answered(q)) return q; } return null; }
   function route() {
     clearTimeout(timer);
@@ -161,6 +161,7 @@
       <div class="step">Pergunta ${idx} de ${NQ}</div>
       <h2>${esc(q.title)}</h2>${q.helper ? `<p class="helper">${esc(q.helper)}</p>` : ""}
       <div class="opts">${opts}</div>
+      ${q.options.some(o => o.outro) ? `<div class="outro-box" id="outroBox" ${cur === "outro" ? "" : "hidden"}><textarea class="input" id="outroTxt" rows="3" maxlength="300" placeholder="Conte em poucas palavras como é hoje">${esc(S.answers[qid + "_outro"] || "")}</textarea></div>` : ""}
     </main>
     <div class="sticky"><div class="wrap"><div class="nav"><button class="btn ghost" id="back" type="button">Voltar</button><button class="btn" id="next" type="button" disabled>Continuar</button></div></div></div>`,
       { step: idx, sticky: true });
@@ -170,6 +171,8 @@
     const refresh = () => { next.disabled = !answered(qid); };
     const advance = () => { clearTimeout(timer); track("step_completed", { step: qid }); go("#/p/" + STEPS[idx]); };
     refresh();
+    const box = $("outroBox"), txt = $("outroTxt");
+    if (txt) txt.oninput = () => { S.answers[qid + "_outro"] = txt.value; save(); refresh(); };
     app.querySelectorAll(".opt").forEach(b => {
       b.onclick = () => {
         const v = b.dataset.v;
@@ -185,6 +188,8 @@
           S.answers[qid] = v; save();
           app.querySelectorAll(".opt").forEach(x => { x.classList.toggle("sel", x === b); x.setAttribute("aria-pressed", x === b); });
           refresh();
+          if (box) box.hidden = v !== "outro";
+          if (v === "outro") { clearTimeout(timer); txt.focus(); return; }
           clearTimeout(timer); timer = setTimeout(advance, 280); // escolha única avança sozinha
         }
       };
@@ -328,7 +333,7 @@
       contato: { nome: S.contato.nome, cnpj: S.contato.cnpj, email: S.contato.email, whatsapp: S.contato.whatsapp },
       empresa: { razao_social: i.razao || "", nome_fantasia: i.fantasia || "", uf: i.uf || "", cidade: i.cidade || "", cnae: i.cnae || "", cnae_descricao: i.cnaeDesc || "", porte: i.porte || "", situacao: i.situacao || "", abertura: i.abertura || "", prestaServico: servico(), consulta_ok: !i.falhaConsulta },
       respostas: { quem: a.quem, frase: a.frase, situacoes: a.situacoes, faturamento: a.faturamento, passo: a.passo },
-      respostas_texto: { quem: E.optLabel("quem", a.quem), frase: E.optLabel("frase", a.frase), situacoes: (a.situacoes || []).map(k => E.optLabel("situacoes", k)), faturamento: E.optLabel("faturamento", a.faturamento), passo: E.optLabel("passo", a.passo) },
+      respostas_texto: { quem: E.optLabel("quem", a.quem), frase: a.frase === "outro" ? "Outro: " + (a.frase_outro || "") : E.optLabel("frase", a.frase), situacoes: (a.situacoes || []).map(k => E.optLabel("situacoes", k)), faturamento: E.optLabel("faturamento", a.faturamento), passo: E.optLabel("passo", a.passo) },
       diagnostico: { score: d.score, nivel: d.nivel, nivel_nome: d.nivelInfo.nome, produto: d.produto, produto_nome: d.produtoInfo.nome, desejo: d.desejo, ajuste: d.ajuste, pontos: d.pontos, motivos: d.motivos, classe_faturamento: d.classe, urgencia: d.urgencia },
       aula: { titulo: (CFG.aula || {}).titulo || "", url: (CFG.aula || {}).url || "" },
       utm: S.utm, meta: { fbp: cookie("_fbp"), fbc: cookie("_fbc") }, page_url: location.origin + location.pathname

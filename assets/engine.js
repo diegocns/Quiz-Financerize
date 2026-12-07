@@ -23,7 +23,8 @@
         { id: "b", label: "Registro entradas e saídas, mas fica atrasado ou não bate com o banco" },
         { id: "c", label: "Lançamentos em dia, mas não fecho o mês com o lucro real (DRE)" },
         { id: "d", label: "Fecho o mês com DRE, mas uso pouco os números para planejar" },
-        { id: "e", label: "Fecho o mês, acompanho margem e caixa projetado e decido com base neles" }
+        { id: "e", label: "Fecho o mês, acompanho margem e caixa projetado e decido com base neles" },
+        { id: "outro", label: "Outro", outro: true }
       ]
     },
     situacoes: {
@@ -79,7 +80,7 @@
   };
   const PROD_POR_I = ["", "sistema", "bpo", "controller", "cfo"];
   const PASSO_PROD = { sistema: "sistema", rotina: "bpo", numeros: "controller", direcao: "cfo" };
-  const BASE = { a: 1, b: 2, c: 3, d: 3, e: 4 };
+  const BASE = { a: 1, b: 2, c: 3, d: 3, e: 4, outro: 2 };
 
   // Situações que contradizem o nível declarado (derrubam um nível, só uma vez)
   const CONTRADIZ = { 4: ["mistura", "rentab", "previsao", "feeling"], 3: ["mistura"] };
@@ -244,7 +245,7 @@
   // ───────── score 0–100 (sempre dentro da faixa do nível) ─────────
   const FAIXA = { 1: [8, 34], 2: [35, 54], 3: [55, 74], 4: [75, 96] };
   function calcScore(a, nivel, sit) {
-    const base = { a: 22, b: 42, c: 58, d: 68, e: 88 }[a.frase] || 20;
+    const base = { a: 22, b: 42, c: 58, d: 68, e: 88, outro: 40 }[a.frase] || 20;
     const quem = { interno: 4, bpo: 2, lancador: 1, contador: 0, eu: -2, socio: -2 }[a.quem] || 0;
     const extra = (a.situacoes || []).includes("nenhum") ? 6 : -3 * sit.length;
     const [lo, hi] = FAIXA[nivel];
@@ -257,7 +258,8 @@
     b: "O financeiro tem registro, mas atrasa e não bate com o banco",
     c: "A rotina está em dia, mas o lucro real ainda não aparece",
     d: "O mês fecha com DRE, mas os números pouco guiam o planejamento",
-    e: "Os números já guiam as decisões"
+    e: "Os números já guiam as decisões",
+    outro: "O financeiro ainda não tem uma rotina clara de controle e fechamento"
   };
   const QUEM_CURTO = {
     eu: "com você acumulando a função",
