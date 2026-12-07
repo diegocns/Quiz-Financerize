@@ -37,6 +37,8 @@
         { id: "rentab", label: "Não sei quais clientes ou serviços dão mais lucro" },
         { id: "previsao", label: "Não consigo prever o caixa dos próximos 3 meses" },
         { id: "feeling", label: "Decido contratar ou investir no feeling" },
+        { id: "retirada", label: "Retiro dinheiro da empresa sem um valor definido" },
+        { id: "repasses", label: "Vendo no cartão ou em plataformas e não confiro os repasses" },
         { id: "nenhum", label: "Nenhum desses", exclusive: true }
       ]
     },
@@ -83,7 +85,7 @@
   const BASE = { a: 1, b: 2, c: 3, d: 3, e: 4, outro: 2 };
 
   // Situações que contradizem o nível declarado (derrubam um nível, só uma vez)
-  const CONTRADIZ = { 4: ["mistura", "rentab", "previsao", "feeling"], 3: ["mistura"] };
+  const CONTRADIZ = { 4: ["mistura", "rentab", "previsao", "feeling", "retirada", "repasses"], 3: ["mistura"] };
 
   // ───────── CNAE: prestação de serviço ─────────
   // Por divisão (2 primeiros dígitos). true = serviço, false = não, null = ambíguo.
@@ -129,6 +131,8 @@
     if (tem("rentab")) add("controller", 1, "não sabe a rentabilidade");
     if (tem("previsao")) { add("controller", 1, "sem previsão de caixa"); add("cfo", 1, "sem previsão de caixa"); }
     if (tem("feeling")) add("cfo", 1, "decide no feeling");
+    if (tem("retirada")) add("controller", 1, "retirada dos sócios sem valor definido");
+    if (tem("repasses")) { add("bpo", 1, "repasses de cartão e plataformas sem conferência"); add("controller", 1, "repasses sem conferência"); }
 
     const fat = a.faturamento;
     if (fat === "ate30") add("sistema", 2, "faturamento até 30 mil");
@@ -144,7 +148,7 @@
 
     // 3) escolha com limites
     let teto = Math.min(4, nivel + 1);
-    if (fat === "ate30") teto = Math.min(teto, 3); // até 30 mil nunca recebe CFO
+    if (fat !== "200a500" && fat !== "500mais") teto = Math.min(teto, 3); // CFO só a partir de R$200 mil/mês
     const piso = Math.max(1, nivel - 1);
     let produto = PROD_POR_I[nivel], best = -Infinity;
     ["sistema", "bpo", "controller", "cfo"].forEach(k => {
@@ -269,7 +273,7 @@
     bpo: "com um terceirizado que pouco informa",
     interno: "com um time dedicado"
   };
-  const SIT_CURTA = { mistura: "contas misturadas", horas: "horas em tarefas manuais", rentab: "lucro por " + "cliente sem clareza", previsao: "caixa sem previsão", feeling: "decisões no feeling" };
+  const SIT_CURTA = { mistura: "contas misturadas", horas: "horas em tarefas manuais", rentab: "lucro por " + "cliente sem clareza", previsao: "caixa sem previsão", feeling: "decisões no feeling", retirada: "retirada sem valor definido", repasses: "repasses sem conferência" };
   function descricao(a, d) {
     const base = d.rebaixado ? "Pela sua rotina, a empresa ainda está um degrau abaixo do que descreveu" : (NIVEL_CURTO[a.frase] || "");
     const quem = !d.rebaixado && QUEM_CURTO[a.quem] ? `, ${QUEM_CURTO[a.quem]}` : "";
@@ -282,12 +286,14 @@
 
   // ───────── como a Financerize pode ajudar (sem indicar produto) ─────────
   const AJUDA = {
-    controle: { t: "Controle", com: "Entradas, saídas e conciliação organizadas, batendo com o banco" },
-    tempo: { t: "Tempo", com: "O operacional sai das suas mãos e o tempo volta para o negócio" },
-    fechamento: { t: "Fechamento", com: "Mês fechado com DRE e o lucro real à vista" },
-    rentab: { t: "Rentabilidade", com: "Margem por cliente e serviço para saber onde ganhar mais" },
-    previsao: { t: "Caixa", com: "Fluxo de caixa projetado para os próximos meses" },
-    decisao: { t: "Decisões", com: "Indicadores claros para contratar e investir com segurança" }
+    controle: { t: "Controle", com: "Contas e bancos conciliados toda semana" },
+    tempo: { t: "Tempo", com: "Rotina financeira com um time experiente" },
+    fechamento: { t: "Fechamento", com: "DRE mensal e reunião de indicadores" },
+    rentab: { t: "Rentabilidade", com: "Margem por cliente e serviço" },
+    previsao: { t: "Caixa", com: "Fluxo de caixa e capital de giro projetados" },
+    decisao: { t: "Decisões", com: "Ponto de equilíbrio e indicadores para decidir" },
+    retirada: { t: "Retirada", com: "Pró-labore definido e regra para o lucro" },
+    repasses: { t: "Recebimentos", com: "Cartões e plataformas conciliados com as vendas" }
   };
   function hojeDe(k, a, d) {
     const tem = x => d.situacoes.includes(x);
@@ -297,13 +303,15 @@
       case "fechamento": return a.frase === "c" ? "Mês fechado sem o lucro real" : a.quem === "lancador" ? "Alguém lança, mas ninguém analisa" : a.quem === "contador" ? "Contador cuida só do fiscal" : a.quem === "bpo" ? "Terceirizado que pouco informa" : "Sem DRE todo mês";
       case "rentab": return d.servico === false ? "Sem saber quais produtos dão mais lucro" : "Sem saber quais clientes ou serviços dão mais lucro";
       case "previsao": return "Caixa sem previsão para os próximos meses";
+      case "retirada": return "Retirada dos sócios sem valor definido";
+      case "repasses": return "Repasses de cartão e plataformas sem conferência";
       case "decisao": return tem("feeling") ? "Contratações e investimentos no feeling" : a.frase === "d" ? "DRE pronta, mas pouco usada para planejar" : "Crescimento sem metas e projeções";
     }
     return "";
   }
   // Tabela "Hoje x Com a Financerize": até 4 linhas, escolhidas pelas respostas (sem indicar produto)
   function ajuda(a, d) {
-    const p = { controle: 0, tempo: 0, fechamento: 0, rentab: 0, previsao: 0, decisao: 0 };
+    const p = { controle: 0, tempo: 0, fechamento: 0, rentab: 0, previsao: 0, decisao: 0, retirada: 0, repasses: 0 };
     const tem = k => d.situacoes.includes(k);
     if (a.frase === "a" || a.frase === "b") p.controle += 3;
     if (tem("mistura")) p.controle += 2;
@@ -314,20 +322,22 @@
     if (tem("rentab")) p.rentab += 3;
     if (tem("previsao")) p.previsao += 3;
     if (tem("feeling")) p.decisao += 3;
+    if (tem("retirada")) p.retirada += 3;
+    if (tem("repasses")) p.repasses += 3;
     if (a.frase === "d" || a.frase === "e") { p.decisao += 2; p.previsao += 1; }
     const base = { 1: ["controle", "tempo", "fechamento", "previsao"], 2: ["controle", "fechamento", "tempo", "previsao"], 3: ["fechamento", "rentab", "decisao", "previsao"], 4: ["decisao", "previsao", "rentab", "fechamento"] }[d.nivel];
     base.forEach((k, i) => { p[k] += 0.5 - i * 0.1; });
     const out = Object.keys(p).sort((x, y) => p[y] - p[x]).slice(0, 4).map(k => ({ id: k, t: AJUDA[k].t, hoje: hojeDe(k, a, d), com: AJUDA[k].com }));
-    if (d.servico === false) out.forEach(o => { if (o.id === "rentab") o.com = "Margem por produto para saber onde ganhar mais"; });
+    if (d.servico === false) out.forEach(o => { if (o.id === "rentab") o.com = "Margem por produto"; });
     return out;
   }
 
   // Dica extra para chegar ao próximo nível
   const DICA = {
-    1: { t: "Para chegar ao próximo nível", d: "Registre todas as entradas e saídas e concilie com o banco toda semana. É o primeiro passo para os números serem confiáveis." },
-    2: { t: "Para chegar ao próximo nível", d: "Mantenha os lançamentos em dia e feche o mês com DRE. Assim você descobre quanto a empresa realmente lucra." },
-    3: { t: "Para chegar ao próximo nível", d: "Use a DRE para projetar o caixa dos próximos meses e acompanhar a margem. É aí que os números passam a guiar as decisões." },
-    4: { t: "Para se manter no topo", d: "Revise margem e caixa projetado todo mês e transforme os números em metas. Crescer sem perder o controle é o próximo desafio." }
+    1: { t: "Para chegar ao próximo nível", d: "Registre todas as entradas e saídas e concilie com o banco toda semana." },
+    2: { t: "Para chegar ao próximo nível", d: "Feche o mês com DRE e defina um pró-labore fixo para os sócios." },
+    3: { t: "Para chegar ao próximo nível", d: "Projete o caixa dos próximos meses e acompanhe seu ponto de equilíbrio." },
+    4: { t: "Para se manter no topo", d: "Dê uma ordem ao lucro: reserva, capital de giro, investimentos e só então os sócios." }
   };
   const dica = d => DICA[d.nivel];
 
