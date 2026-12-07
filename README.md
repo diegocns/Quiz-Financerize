@@ -33,6 +33,11 @@ Publicado no GitHub Pages: https://diegocns.github.io/quiz-financerize/
 - A sessão fica em `sessionStorage` (`financerize.diagnosis.session`), então
   um reload não perde respostas
 
+## Estado atual
+
+Webhook e Meta Pixel desligados (fase de ajustes e testes). Para religar: preencher
+`API_URL` em `assets/app.js` e voltar o snippet do Pixel no `<head>` do `index.html`.
+
 ## Configuração
 
 As constantes ficam no topo de `assets/app.js`: `API_URL`, `WHATSAPP_NUMBER`,

@@ -7,7 +7,9 @@
   "use strict";
 
   // ---------- Configuração ----------
-  var API_URL = "https://nutri-n8n-blueocean.hrkyv4.easypanel.host/webhook/financerize-quiz-diagnostico-v1";
+  // Webhook desligado por enquanto. Para religar:
+  // "https://nutri-n8n-blueocean.hrkyv4.easypanel.host/webhook/financerize-quiz-diagnostico-v1"
+  var API_URL = "";
   var REQUEST_TIMEOUT_MS = 65000;
   var PROCESSING_RETRY_DELAY_MS = 4000;
   var PROCESSING_MAX_RETRIES = 3;
