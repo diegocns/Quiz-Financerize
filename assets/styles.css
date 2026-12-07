@@ -182,3 +182,4 @@ form { display: grid; gap: 14px; }
 .intro, .q, .result, .sec, .loading { grid-template-columns: minmax(0, 1fr); }
 .vs-cells > * { min-width: 0; }
 .ladder { grid-template-columns: minmax(0, 1fr); } .l-t { min-width: 0; }
+.icp { justify-self: start; display: inline-block; font-size: 14px; font-weight: 700; line-height: 1.35; color: #fff; background: var(--blue); padding: 8px 14px; border-radius: 10px; box-shadow: 0 8px 18px -10px rgba(63, 79, 255, .8); }

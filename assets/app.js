@@ -97,9 +97,9 @@
     track("page_view");
     const aula = CFG.aula || {};
     shell(`<main class="intro fade">
-      <span class="eyebrow">Diagnóstico financeiro gratuito</span>
+      <span class="icp">Para empresas de prestação de serviço que faturam a partir de R$60 mil por mês</span>
       <h1>Descubra em que nível está o <span class="hl">financeiro da sua empresa</span></h1>
-      <p class="lead">Em 2 minutos, você recebe seu diagnóstico e o próximo passo para o seu momento.</p>
+      <p class="lead">Em 2 minutos, faça o diagnóstico gratuito e veja, ponto a ponto, o que você precisa ajustar no financeiro para ter mais controle e lucro.</p>
 
       <section class="bonus" aria-label="Bônus">
         <div class="bonus-thumb" aria-hidden="true">
@@ -109,18 +109,11 @@
         <div class="bonus-body">
           <span class="tag">${ICON.gift} Bônus</span>
           <h2>${esc(aula.titulo || "Aula de gestão financeira")}</h2>
-          <p>Ao concluir, enviamos a aula completa no seu WhatsApp.</p>
+          <p>Ao concluir, enviamos a aula completa no seu WhatsApp e no seu e-mail.</p>
         </div>
       </section>
 
-      <ul class="bullets">
-        <li><span class="b-ic">${ICON.level}</span>Seu nível de gestão financeira</li>
-        <li><span class="b-ic">${ICON.arrow}</span>O que muda com o próximo passo</li>
-        <li><span class="b-ic">${ICON.wa}</span>Aula de bônus no WhatsApp</li>
-      </ul>
-
       <button class="btn cta" id="start" type="button">Começar diagnóstico</button>
-      <p class="micro">5 perguntas rápidas · gratuito</p>
     </main>`, { cls: "is-intro" });
     $("start").onclick = () => {
       if (!S.started) { S.started = true; save(); track("wizard_start"); }
@@ -202,7 +195,7 @@
   function renderContato() {
     const c = S.contato;
     shell(`<main class="q fade">
-      <div class="teaser"><span class="t-ic">${ICON.level}</span><div><h2>Seu diagnóstico está pronto</h2><p>Preencha para ver o resultado e receber a aula no WhatsApp.</p></div></div>
+      <div class="teaser"><span class="t-ic">${ICON.level}</span><div><h2>Seu diagnóstico está pronto</h2><p>Preencha para ver o resultado e receber a aula no WhatsApp e no e-mail.</p></div></div>
       <form id="f" novalidate>
         <div class="field"><label for="nome">Seu nome</label><input class="input" id="nome" autocomplete="name" placeholder="Nome e sobrenome" value="${esc(c.nome)}" /><span class="hint" id="h-nome"></span></div>
         <div class="field"><label for="cnpj">CNPJ da empresa</label><input class="input" id="cnpj" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00" value="${esc(c.cnpj)}" /><span class="hint" id="h-cnpj"></span></div>
@@ -362,7 +355,7 @@
 
       <section class="card next rv" style="--d:.48s"><span class="n-ic">${ICON.arrow}</span><div><b>Próximo nível</b><p>${esc(E.PROXIMO[d.nivel])}</p></div></section>
 
-      ${tel ? `<section class="sent rv" style="--d:.56s"><span class="s-ic">${ICON.wa}</span><p>Enviamos a aula para o seu WhatsApp <b>${esc(tel)}</b></p></section>` : ""}
+      ${tel ? `<section class="sent rv" style="--d:.56s"><span class="s-ic">${ICON.wa}</span><p>Enviamos a aula para o seu WhatsApp <b>${esc(tel)}</b> e para o seu e-mail</p></section>` : ""}
 
       <section class="cta-card rv" style="--d:.64s">
         <h2>Quer entender como aplicar isso na sua empresa?</h2>
