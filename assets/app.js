@@ -208,13 +208,9 @@
     shell(`<main class="q fade">
       <div class="teaser">
         <div class="tz-row">
-          <div class="tz-score" aria-hidden="true"><div><small>Nível</small><b class="blur" id="tzn">2</b><small>de 4</small></div></div>
+          <div class="tz-score" aria-hidden="true"><b class="blur" id="tzn">2</b></div>
           <div><span class="eyebrow live"><i class="pulse"></i>Diagnóstico pronto</span><h2>Seu nível já foi calculado</h2><p>Preencha para ver o resultado e receber a aula no WhatsApp e no e-mail.</p></div>
         </div>
-        <ul class="tz-list" aria-hidden="true">
-          <li><small>Seu nível</small><span class="blur" id="tz1">Gestão em Desenvolvimento</span></li>
-          <li><small>Indicado para você</small><span class="blur" id="tz2">BPO Financeiro</span></li>
-        </ul>
       </div>
       <form id="f" novalidate>
         <div class="field"><label for="nome">Seu nome</label><input class="input" id="nome" autocomplete="name" placeholder="Nome e sobrenome" value="${esc(c.nome)}" /><span class="hint" id="h-nome"></span></div>
@@ -230,14 +226,11 @@
     $("back").onclick = () => go("#/p/" + STEPS[STEPS.length - 2]);
     // resultado "censurado": troca nível e produto borrados o tempo todo (parado se o usuário prefere menos movimento)
     if (!reduce()) {
-      const prods = Object.values(E.PRODUTOS).map(p => p.nome);
       clearInterval(rotTimer);
       rotTimer = setInterval(() => {
         const n = $("tzn"); if (!n) return clearInterval(rotTimer);
         const k = Math.floor(Math.random() * 4);
         n.textContent = k + 1;
-        $("tz1").textContent = E.NIVEIS[k].nome;
-        $("tz2").textContent = prods[Math.floor(Math.random() * prods.length)];
       }, 160);
     }
 
