@@ -252,28 +252,31 @@
   }
 
   // ───────── descrição personalizada ─────────
-  const QUEM_FRASE = {
-    eu: "Hoje o financeiro fica com você, dividido com todas as outras tarefas",
-    socio: "Hoje o financeiro fica com um sócio ou familiar que acumula funções",
-    lancador: "Hoje alguém faz os lançamentos, mas ninguém analisa os números",
-    contador: "Hoje o contador cuida do fiscal, mas o gerencial fica sem dono",
-    bpo: "Hoje o financeiro é terceirizado, mas chega pouca informação para decidir",
-    interno: "Você já tem um time dedicado ao financeiro"
+  const NIVEL_CURTO = {
+    a: "O financeiro ainda roda pelo saldo do banco",
+    b: "O financeiro tem registro, mas atrasa e não bate com o banco",
+    c: "A rotina está em dia, mas o lucro real ainda não aparece",
+    d: "O mês fecha com DRE, mas os números pouco guiam o planejamento",
+    e: "Os números já guiam as decisões"
   };
-  const SIT_CURTA = {
-    mistura: "dinheiro da empresa misturado com o pessoal",
-    horas: "horas perdidas em tarefas manuais",
-    rentab: "falta de clareza sobre o que dá mais lucro",
-    previsao: "caixa sem previsão para os próximos meses",
-    feeling: "decisões tomadas no feeling"
+  const QUEM_CURTO = {
+    eu: "com você acumulando a função",
+    socio: "com um sócio ou familiar acumulando funções",
+    lancador: "com alguém que lança, mas ninguém que analisa",
+    contador: "com o contador cuidando só do fiscal",
+    bpo: "com um terceirizado que pouco informa",
+    interno: "com um time dedicado"
   };
-  const juntar = arr => arr.length <= 1 ? (arr[0] || "") : arr.slice(0, -1).join(", ") + " e " + arr[arr.length - 1];
+  const SIT_CURTA = { mistura: "contas misturadas", horas: "horas em tarefas manuais", rentab: "lucro por " + "cliente sem clareza", previsao: "caixa sem previsão", feeling: "decisões no feeling" };
   function descricao(a, d) {
-    const nivelFrase = d.rebaixado ? NIVEL_REBAIXADO : NIVEL_TXT[a.frase];
-    const sits = d.situacoes.map(k => SIT_CURTA[k]).filter(Boolean);
-    const p1 = QUEM_FRASE[a.quem] || "";
-    const p2 = sits.length ? `${p1}. Na rotina, ainda aparecem ${juntar(sits)}.` : `${p1}, sem os gargalos mais comuns na rotina.`;
-    return [nivelFrase, p1 ? p2 : ""].filter(Boolean).join(" ");
+    const base = d.rebaixado ? "Pela sua rotina, a empresa ainda está um degrau abaixo do que descreveu" : (NIVEL_CURTO[a.frase] || "");
+    const quem = !d.rebaixado && QUEM_CURTO[a.quem] ? `, ${QUEM_CURTO[a.quem]}` : "";
+    const sits = d.situacoes.map(k => k === "rentab" && d.servico === false ? "lucro por produto sem clareza" : SIT_CURTA[k]).filter(Boolean);
+    let pontos = "";
+    if (sits.length === 1) pontos = ` Ponto de atenção: ${sits[0]}.`;
+    else if (sits.length === 2) pontos = ` Pontos de atenção: ${sits[0]} e ${sits[1]}.`;
+    else if (sits.length > 2) pontos = ` Pontos de atenção: ${sits[0]}, ${sits[1]} e outros ${sits.length - 2}.`;
+    return `${base}${quem}.${pontos}`;
   }
 
   // ───────── como a Financerize pode ajudar (sem indicar produto) ─────────
