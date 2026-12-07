@@ -380,3 +380,4 @@ form { display: grid; gap: 14px; }
 .outro-box { margin-top: 10px; animation: fadeUp .25s ease both; }
 .outro-box[hidden] { display: none; }
 .outro-box textarea { resize: vertical; min-height: 84px; }
+.outro-count { display: block; text-align: right; font-size: 12px; color: var(--mute); margin-top: 4px; }

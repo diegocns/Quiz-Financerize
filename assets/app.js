@@ -161,7 +161,7 @@
       <div class="step">Pergunta ${idx} de ${NQ}</div>
       <h2>${esc(q.title)}</h2>${q.helper ? `<p class="helper">${esc(q.helper)}</p>` : ""}
       <div class="opts">${opts}</div>
-      ${q.options.some(o => o.outro) ? `<div class="outro-box" id="outroBox" ${cur === "outro" ? "" : "hidden"}><textarea class="input" id="outroTxt" rows="3" maxlength="300" placeholder="Conte em poucas palavras como é hoje">${esc(S.answers[qid + "_outro"] || "")}</textarea></div>` : ""}
+      ${q.options.some(o => o.outro) ? `<div class="outro-box" id="outroBox" ${cur === "outro" ? "" : "hidden"}><textarea class="input" id="outroTxt" rows="3" maxlength="200" placeholder="Conte em poucas palavras como é hoje">${esc(S.answers[qid + "_outro"] || "")}</textarea><span class="outro-count" id="outroCount">${(S.answers[qid + "_outro"] || "").length}/200</span></div>` : ""}
     </main>
     <div class="sticky"><div class="wrap"><div class="nav"><button class="btn ghost" id="back" type="button">Voltar</button><button class="btn" id="next" type="button" disabled>Continuar</button></div></div></div>`,
       { step: idx, sticky: true });
@@ -172,7 +172,7 @@
     const advance = () => { clearTimeout(timer); track("step_completed", { step: qid }); go("#/p/" + STEPS[idx]); };
     refresh();
     const box = $("outroBox"), txt = $("outroTxt");
-    if (txt) txt.oninput = () => { S.answers[qid + "_outro"] = txt.value; save(); refresh(); };
+    if (txt) txt.oninput = () => { S.answers[qid + "_outro"] = txt.value; $("outroCount").textContent = txt.value.length + "/200"; save(); refresh(); };
     app.querySelectorAll(".opt").forEach(b => {
       b.onclick = () => {
         const v = b.dataset.v;
