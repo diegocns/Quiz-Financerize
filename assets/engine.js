@@ -161,7 +161,9 @@
     const classe = fat === "ate30" ? "fora_icp" : fat === "30a60" ? "baixa" : "icp";
     const urgencia = a.passo === "entender" ? "baixa" : sit.length >= 3 ? "alta" : "media";
 
-    return { nivel, nivelInfo: NIVEIS[nivel - 1], produto, produtoInfo: PRODUTOS[produto], desejo, ajuste, pontos: p, motivos, classe, urgencia, situacoes: sit, servico };
+    const rebaixado = (BASE[a.frase] || 1) > nivel;
+    const score = calcScore(a, nivel, sit);
+    return { score, rebaixado, nivel, nivelInfo: NIVEIS[nivel - 1], produto, produtoInfo: PRODUTOS[produto], desejo, ajuste, pontos: p, motivos, classe, urgencia, situacoes: sit, servico };
   }
 
   // ───────── textos do resultado ─────────
@@ -239,11 +241,75 @@
     return servico === false ? l.replace("clientes ou serviços", "produtos") : l;
   };
 
+  // ───────── score 0–100 (sempre dentro da faixa do nível) ─────────
+  const FAIXA = { 1: [8, 34], 2: [35, 54], 3: [55, 74], 4: [75, 96] };
+  function calcScore(a, nivel, sit) {
+    const base = { a: 22, b: 42, c: 58, d: 68, e: 88 }[a.frase] || 20;
+    const quem = { interno: 4, bpo: 2, lancador: 1, contador: 0, eu: -2, socio: -2 }[a.quem] || 0;
+    const extra = (a.situacoes || []).includes("nenhum") ? 6 : -3 * sit.length;
+    const [lo, hi] = FAIXA[nivel];
+    return Math.max(lo, Math.min(hi, base + quem + extra));
+  }
+
+  // ───────── descrição personalizada ─────────
+  const QUEM_FRASE = {
+    eu: "Hoje o financeiro fica com você, dividido com todas as outras tarefas",
+    socio: "Hoje o financeiro fica com um sócio ou familiar que acumula funções",
+    lancador: "Hoje alguém faz os lançamentos, mas ninguém analisa os números",
+    contador: "Hoje o contador cuida do fiscal, mas o gerencial fica sem dono",
+    bpo: "Hoje o financeiro é terceirizado, mas chega pouca informação para decidir",
+    interno: "Você já tem um time dedicado ao financeiro"
+  };
+  const SIT_CURTA = {
+    mistura: "dinheiro da empresa misturado com o pessoal",
+    horas: "horas perdidas em tarefas manuais",
+    rentab: "falta de clareza sobre o que dá mais lucro",
+    previsao: "caixa sem previsão para os próximos meses",
+    feeling: "decisões tomadas no feeling"
+  };
+  const juntar = arr => arr.length <= 1 ? (arr[0] || "") : arr.slice(0, -1).join(", ") + " e " + arr[arr.length - 1];
+  function descricao(a, d) {
+    const nivelFrase = d.rebaixado ? NIVEL_REBAIXADO : NIVEL_TXT[a.frase];
+    const sits = d.situacoes.map(k => SIT_CURTA[k]).filter(Boolean);
+    const p1 = QUEM_FRASE[a.quem] || "";
+    const p2 = sits.length ? `${p1}. Na rotina, ainda aparecem ${juntar(sits)}.` : `${p1}, sem os gargalos mais comuns na rotina.`;
+    return [nivelFrase, p1 ? p2 : ""].filter(Boolean).join(" ");
+  }
+
+  // ───────── como a Financerize pode ajudar (sem indicar produto) ─────────
+  const AJUDA = {
+    controle: { t: "Controle & Processos", d: "Entradas, saídas e conciliação organizadas, para os números baterem com o banco." },
+    tempo: { t: "Rotina & Tempo", d: "O operacional do financeiro sai das suas mãos e o seu tempo volta para o negócio." },
+    fechamento: { t: "Fechamento & Lucro real", d: "Fechamento mensal com DRE para saber quanto a empresa realmente lucra." },
+    rentab: { t: "Rentabilidade", d: "Margem por cliente e serviço para saber onde a empresa ganha mais." },
+    previsao: { t: "Previsibilidade de caixa", d: "Fluxo de caixa projetado para enxergar os próximos meses com antecedência." },
+    decisao: { t: "Indicadores & Decisão", d: "Indicadores claros para decidir contratações e investimentos com base nos números." }
+  };
+  function ajuda(a, d) {
+    const p = { controle: 0, tempo: 0, fechamento: 0, rentab: 0, previsao: 0, decisao: 0 };
+    const tem = k => d.situacoes.includes(k);
+    if (a.frase === "a" || a.frase === "b") p.controle += 3;
+    if (tem("mistura")) p.controle += 2;
+    if (tem("horas")) p.tempo += 3;
+    if (a.quem === "eu" || a.quem === "socio") p.tempo += 2;
+    if (a.frase === "c") p.fechamento += 3;
+    if (a.quem === "lancador" || a.quem === "contador" || a.quem === "bpo") p.fechamento += 1;
+    if (tem("rentab")) p.rentab += 3;
+    if (tem("previsao")) p.previsao += 3;
+    if (tem("feeling")) p.decisao += 3;
+    if (a.frase === "d" || a.frase === "e") { p.decisao += 2; p.previsao += 1; }
+    const base = { 1: ["controle", "tempo", "fechamento"], 2: ["controle", "fechamento", "tempo"], 3: ["fechamento", "rentab", "decisao"], 4: ["decisao", "previsao", "rentab"] }[d.nivel];
+    base.forEach((k, i) => { p[k] += 0.5 - i * 0.1; });
+    const out = Object.keys(p).sort((x, y) => p[y] - p[x]).slice(0, 3).map(k => Object.assign({ id: k }, AJUDA[k]));
+    if (d.servico === false) out.forEach(o => { if (o.id === "rentab") o.d = "Margem por produto para saber onde a empresa ganha mais."; });
+    return out;
+  }
+
   function mensagemWhatsApp(a, empresa, d) {
     const sit = d.situacoes.map(k => "- " + situacaoLabel(k, d.servico)).join("\n");
-    return `Olá! Fiz o diagnóstico financeiro.\n\nEmpresa: ${empresa}\nNível: ${d.nivelInfo.nome}\nIndicado: ${d.produtoInfo.nome}` +
+    return `Olá! Fiz o diagnóstico financeiro.\n\nEmpresa: ${empresa}\nNível: ${d.nivelInfo.nome}\nScore: ${d.score}/100` +
       (sit ? `\n\nSituações da rotina:\n${sit}` : "") + `\n\nQuero falar com um especialista.`;
   }
 
-  window.FZ_ENGINE = { Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
+  window.FZ_ENGINE = { descricao, ajuda, Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
 })();

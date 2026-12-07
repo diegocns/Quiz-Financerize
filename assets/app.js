@@ -327,7 +327,7 @@
       empresa: { razao_social: i.razao || "", nome_fantasia: i.fantasia || "", uf: i.uf || "", cidade: i.cidade || "", cnae: i.cnae || "", cnae_descricao: i.cnaeDesc || "", porte: i.porte || "", situacao: i.situacao || "", abertura: i.abertura || "", prestaServico: servico(), consulta_ok: !i.falhaConsulta },
       respostas: { quem: a.quem, frase: a.frase, situacoes: a.situacoes, faturamento: a.faturamento, passo: a.passo },
       respostas_texto: { quem: E.optLabel("quem", a.quem), frase: E.optLabel("frase", a.frase), situacoes: (a.situacoes || []).map(k => E.optLabel("situacoes", k)), faturamento: E.optLabel("faturamento", a.faturamento), passo: E.optLabel("passo", a.passo) },
-      diagnostico: { nivel: d.nivel, nivel_nome: d.nivelInfo.nome, produto: d.produto, produto_nome: d.produtoInfo.nome, desejo: d.desejo, ajuste: d.ajuste, pontos: d.pontos, motivos: d.motivos, classe_faturamento: d.classe, urgencia: d.urgencia },
+      diagnostico: { score: d.score, nivel: d.nivel, nivel_nome: d.nivelInfo.nome, produto: d.produto, produto_nome: d.produtoInfo.nome, desejo: d.desejo, ajuste: d.ajuste, pontos: d.pontos, motivos: d.motivos, classe_faturamento: d.classe, urgencia: d.urgencia },
       aula: { titulo: (CFG.aula || {}).titulo || "", url: (CFG.aula || {}).url || "" },
       utm: S.utm, meta: { fbp: cookie("_fbp"), fbc: cookie("_fbc") }, page_url: location.origin + location.pathname
     };
@@ -365,57 +365,60 @@
 
   function renderResultado() {
     const a = S.answers, d = E.diagnosticar(a, servico());
-    track("result_view", { nivel: d.nivel, produto: d.produto });
+    track("result_view", { nivel: d.nivel, score: d.score });
     const empresa = empresaNome();
-    const quem = empresa ? `<span class="who">${esc(empresa)}</span>` : "Sua empresa";
-    const rebaixado = (({ a: 1, b: 2, c: 3, d: 3, e: 4 })[a.frase] || 1) > d.nivel;
-    const nivelTxt = rebaixado ? E.NIVEL_REBAIXADO : E.NIVEL_TXT[a.frase];
+    const primeiro = titleCase((S.contato.nome || "").trim().split(/\s+/)[0] || "");
+    const titulo = primeiro ? `<span class="who">${esc(primeiro)}</span>, sua empresa está em` : "Sua empresa está em";
 
-    const ladder = E.NIVEIS.slice().reverse().map(n => {
-      const st = n.n === d.nivel ? "cur" : n.n < d.nivel ? "past" : "";
-      return `<li class="${st}"><span class="l-n">${n.n}</span><span class="l-t">${esc(n.nome)}</span>${n.n === d.nivel ? `<span class="l-you">Você está aqui</span>` : ""}</li>`;
-    }).join("");
-
-    const cmp = E.comparativo(a, d);
-    const cmpHtml = cmp.map(r => `<div class="vs-row"><small>${esc(r.nome)}</small><div class="vs-cells"><div class="c no"><span class="vs-ic">${ICON.x}</span><span>${esc(r.hoje)}</span></div><div class="c yes"><span class="vs-ic">${ICON.check}</span><span>${esc(r.com)}</span></div></div></div>`).join("");
-    const ajuste = E.ajusteTexto(d);
-    const tel = telMask(S.contato.whatsapp);
+    const trilha = E.NIVEIS.map(n => `<li class="${n.n === d.nivel ? "cur" : n.n < d.nivel ? "past" : ""}"><i></i><span>${n.n === d.nivel ? "Você está aqui" : "Nível " + n.n}</span></li>`).join("");
+    const ajudaHtml = E.ajuda(a, d).map(x => `<li><b>${esc(x.t)}</b><p>${esc(x.d)}</p></li>`).join("");
     const wa = waUrl(E.mensagemWhatsApp(a, empresa || "(não informado)", d));
 
     shell(`<main class="result">
       <section class="r-hero rv" style="--d:0s">
         <span class="eyebrow">Seu diagnóstico</span>
-        <h1>${quem} está em <span class="hl">${esc(d.nivelInfo.nome)}</span></h1>
-        <p class="lead">${esc(nivelTxt)}</p>
+        <h1>${titulo} <span class="hl">${esc(d.nivelInfo.nome)}</span></h1>
+        <p class="lead">${esc(E.descricao(a, d))}</p>
       </section>
 
-      <section class="card ladder-card rv" style="--d:.12s"><ol class="ladder">${ladder}</ol></section>
-
-      <section class="card prod rv" style="--d:.24s">
-        <span class="tag">Indicado para o seu momento</span>
-        <h2>${esc(d.produtoInfo.nome)}</h2>
-        <p>${esc(d.produtoInfo.desc)}</p>
-        ${ajuste ? `<p class="ajuste">${esc(ajuste)}</p>` : ""}
-      </section>
-
-      <section class="sec rv" style="--d:.36s">
-        <h2>O que muda com ${esc(d.produtoInfo.nome)}</h2>
-        <div class="vs">
-          <div class="vs-head"><span class="chip no">Hoje</span><span class="chip yes">Com ${esc(d.produtoInfo.nome)}</span></div>
-          ${cmpHtml}
+      <section class="card score-card rv" style="--d:.12s">
+        <div class="sc-top">
+          <div>
+            <span class="k">Score geral</span>
+            <div class="sc-num"><b id="scn" data-count="${d.score}">0</b><small>/100</small></div>
+          </div>
+          <div class="sc-niv"><span class="k">Nível de maturidade</span><b>${esc(d.nivelInfo.nome)}</b></div>
         </div>
+        <div class="sc-bar"><i id="scb" data-w="${d.score}"></i></div>
+        <p class="sc-note">Faltam ${100 - d.score} pontos para chegar a 100</p>
+        <ol class="trilha">${trilha}</ol>
       </section>
 
-      <section class="card next rv" style="--d:.48s"><span class="n-ic">${ICON.arrow}</span><div><b>Próximo nível</b><p>${esc(E.PROXIMO[d.nivel])}</p></div></section>
+      <section class="ajuda rv" style="--d:.26s">
+        <span class="k">Como a Financerize pode ajudar</span>
+        <ul>${ajudaHtml}</ul>
+      </section>
 
-      ${tel ? `<section class="sent rv" style="--d:.56s"><span class="s-ic">${ICON.wa}</span><p>Enviamos a aula para o seu WhatsApp <b>${esc(tel)}</b> e para o seu e-mail</p></section>` : ""}
+      <section class="card next rv" style="--d:.38s"><span class="n-ic">${ICON.arrow}</span><div><b>Próximo nível</b><p>${esc(E.PROXIMO[d.nivel])}</p></div></section>
 
-      <section class="cta-card rv" style="--d:.64s">
+      <section class="sent rv" style="--d:.48s"><span class="s-ic">${ICON.wa}</span><p>Enviamos a aula para o seu WhatsApp e para o seu e-mail.</p></section>
+
+      <section class="cta-card rv" style="--d:.58s">
         <h2>Quer entender como aplicar isso na sua empresa?</h2>
-        <a class="btn cta" href="${wa}" target="_blank" rel="noopener" data-cta="resultado">${ICON.wa} Falar com um especialista</a>
+        <a class="btn cta" href="${wa}" target="_blank" rel="noopener" data-cta="resultado">${ICON.wa} Fale com um especialista</a>
       </section>
     </main>`, { wide: true });
     app.querySelectorAll("[data-cta]").forEach(el => el.addEventListener("click", () => track("cta_click", { where: el.dataset.cta })));
+
+    // contagem do score e barra
+    const n = $("scn"), bar = $("scb"), alvo = d.score;
+    if (reduce()) { n.textContent = alvo; bar.style.width = alvo + "%"; return; }
+    setTimeout(() => {
+      bar.style.width = alvo + "%";
+      const t0 = performance.now();
+      const step = now => { const k = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - k, 3); n.textContent = Math.round(alvo * e); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, 350);
   }
 
   route();
