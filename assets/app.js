@@ -213,7 +213,7 @@
     return String(s || "").toLowerCase().replace(/\s+-\s+.*$/, "").replace(/\bs\.?\/?a\.?(?=\s|$)/g, "").replace(/\b(ltda|eireli|me|epp|mei)\b\.?/g, "").replace(/\s*\d{8,}$/, "").replace(/\s+/g, " ").trim()
       .split(" ").map((w, i) => (i > 0 && low.includes(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
   }
-  const empresaNome = () => { const i = S.cnpjInfo; return titleCase(i && (i.fantasia || i.razao)) || ""; };
+  const empresaNome = () => (S.contato && S.contato.empresa) || "";
   function normCnpj(j) {
     return { razao: j.razao_social || "", fantasia: j.nome_fantasia || "", uf: j.uf || "", cidade: j.municipio || "", cnae: j.cnae_fiscal, cnaeDesc: j.cnae_fiscal_descricao || "",
       porte: j.porte || j.descricao_porte || "", situacao: j.descricao_situacao_cadastral || "", abertura: j.data_inicio_atividade || "" };
@@ -238,7 +238,7 @@
       </div>
       <form id="f" novalidate>
         <div class="field"><label for="nome">Seu nome</label><input class="input" id="nome" autocomplete="name" placeholder="Nome e sobrenome" value="${esc(c.nome)}" /><span class="hint" id="h-nome"></span></div>
-        <div class="field"><label for="cnpj">CNPJ da empresa</label><input class="input" id="cnpj" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00" value="${esc(c.cnpj)}" /><span class="hint" id="h-cnpj"></span></div>
+        <div class="field"><label for="empresa">Nome da empresa</label><input class="input" id="empresa" autocomplete="organization" placeholder="Nome da sua empresa" value="${esc(c.empresa)}" /><span class="hint" id="h-empresa"></span></div>
         <div class="field"><label for="email">E-mail</label><input class="input" id="email" type="email" autocomplete="email" placeholder="voce@empresa.com.br" value="${esc(c.email)}" /><span class="hint" id="h-email"></span></div>
         <div class="field"><label for="whatsapp">WhatsApp</label><input class="input" id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" value="${esc(c.whatsapp)}" /><span class="hint" id="h-whatsapp"></span></div>
         <p class="consent">Ao continuar, você recebe a aula e o contato de um especialista pelo WhatsApp. <a href="${esc(CFG.privacyUrl || "#")}" target="_blank" rel="noopener">Política de privacidade</a></p>
@@ -259,65 +259,21 @@
     }
 
     const hint = (id, msg, cls) => { const h = $("h-" + id); h.textContent = msg || ""; h.className = "hint" + (cls ? " " + cls : ""); };
-    let lastCnpj = "", seq = 0;
-    const digits = () => $("cnpj").value.replace(/\D/g, "");
-    const infoOk = d => !!(S.cnpjInfo && S.cnpjInfo.cnpj === d && !S.cnpjInfo.falhaConsulta);
-    const okCard = info => {
-      const nome = titleCase(info.fantasia || info.razao) || "CNPJ encontrado";
-      const razao = info.razao && titleCase(info.razao) !== nome ? info.razao : "";
-      const local = [titleCase(info.cidade), info.uf].filter(Boolean).join("/");
-      const sub = [razao, local].filter(Boolean).join(" · ");
-      const h = $("h-cnpj");
-      h.className = "hint ok cnpj-ok";
-      h.innerHTML = `<span class="ck">${ICON.check}</span><span><b>${esc(nome)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>`;
-    };
-    const INCOMPLETO = "CNPJ incompleto. Informe os 14 números de um CNPJ válido.";
-    const INVALIDO = "CNPJ inválido. Confira os números e informe um CNPJ válido.";
-    const runLookup = (force, blur) => {
-      const d = digits();
-      if (!d.length) { lookupP = null; lastCnpj = ""; hint("cnpj", blur ? "Informe o CNPJ da empresa." : "", blur ? "bad" : ""); return; }
-      if (d.length < 14) { lookupP = null; lastCnpj = ""; hint("cnpj", blur ? INCOMPLETO : "", blur ? "bad" : ""); if (blur) $("cnpj").classList.add("err"); return; }
-      if (!cnpjValido(d)) { lookupP = null; lastCnpj = ""; hint("cnpj", INVALIDO, "bad"); $("cnpj").classList.add("err"); return; }
-      if (d === lastCnpj && !force) return;
-      if (infoOk(d) && !force) { lastCnpj = d; okCard(S.cnpjInfo); return; }
-      lastCnpj = d; S.cnpjInfo = null; hint("cnpj", "Consultando CNPJ…");
-      const my = ++seq;
-      lookupP = lookupCnpj(d).then(info => {
-        if (my !== seq) return null;
-        info.cnpj = d; info.servico = E.prestaServico(info.cnae); S.cnpjInfo = info; save();
-        okCard(info);
-        return info;
-      }).catch(err => {
-        if (my !== seq) return null;
-        if (err && err.notFound) { hint("cnpj", "CNPJ não encontrado na Receita. Confira os números e informe um CNPJ válido.", "bad"); $("cnpj").classList.add("err"); }
-        else hint("cnpj", "Não conseguimos consultar o CNPJ agora, mas você pode continuar.");
-        return null;
-      });
-    };
-    $("cnpj").oninput = e => { e.target.value = maskCnpj(e.target.value); e.target.classList.remove("err"); runLookup(); };
-    $("cnpj").onblur = () => runLookup(false, true);
     $("whatsapp").oninput = e => { e.target.value = maskTel(e.target.value); e.target.classList.remove("err"); };
-    ["nome", "email"].forEach(id => { $(id).oninput = e => e.target.classList.remove("err"); });
-    runLookup();
+    ["nome", "empresa", "email"].forEach(id => { $(id).oninput = e => e.target.classList.remove("err"); });
 
-    $("send").onclick = async () => {
-      const v = { nome: $("nome").value.trim(), cnpj: $("cnpj").value.trim(), email: $("email").value.trim(), whatsapp: $("whatsapp").value.trim() };
+    $("send").onclick = () => {
+      const v = { nome: $("nome").value.trim(), empresa: $("empresa").value.trim(), email: $("email").value.trim(), whatsapp: $("whatsapp").value.trim() };
       const tel = v.whatsapp.replace(/\D/g, "");
       const errs = {
         nome: v.nome.replace(/\s/g, "").length < 3 ? "Informe seu nome" : "",
-        cnpj: !v.cnpj ? "Informe o CNPJ da empresa." : v.cnpj.replace(/\D/g, "").length < 14 ? INCOMPLETO : !cnpjValido(v.cnpj) ? INVALIDO : "",
+        empresa: v.empresa.replace(/\s/g, "").length < 2 ? "Informe o nome da empresa" : "",
         email: !emailOk(v.email) ? "Informe um e-mail válido" : "",
         whatsapp: tel.length < 10 || (tel.length === 11 && tel[2] !== "9") ? "Informe um WhatsApp com DDD" : ""
       };
-      Object.keys(errs).forEach(k => { if (k !== "cnpj" || errs[k]) hint(k, errs[k], errs[k] ? "bad" : ""); $(k).classList.toggle("err", !!errs[k]); });
+      Object.keys(errs).forEach(k => { hint(k, errs[k], errs[k] ? "bad" : ""); $(k).classList.toggle("err", !!errs[k]); });
       if (Object.values(errs).some(Boolean)) { $(Object.keys(errs).find(k => errs[k])).focus(); return; }
-      if ($("h-cnpj").classList.contains("bad")) { $("cnpj").classList.add("err"); $("cnpj").focus(); return; } // CNPJ inexistente
-      S.contato = v; save();
-      const btn = $("send"); btn.disabled = true; btn.textContent = "Gerando diagnóstico…";
-      const d = digits();
-      if (!infoOk(d) && lookupP) await Promise.race([lookupP, new Promise(r => setTimeout(r, 8000))]).catch(() => null);
-      // Consulta falhou: segue sem os dados do CNPJ (prestaServico = null; o n8n reconsulta)
-      if (!infoOk(d)) S.cnpjInfo = { cnpj: d, servico: null, falhaConsulta: true };
+      S.contato = Object.assign({}, S.contato, v); save();
       S.leadSent = true; save();
       sendLead();
       go("#/analisando");
@@ -326,15 +282,15 @@
 
   // ───────── lead ─────────
   const cookie = n => (document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")) || [])[1] || "";
-  const servico = () => (S.cnpjInfo && S.cnpjInfo.servico !== undefined ? S.cnpjInfo.servico : null);
+  const servico = () => E.servicoDoModelo(S.answers.modelo); // vem da pergunta "modelo de negócio"
   function buildLead() {
-    const a = S.answers, i = S.cnpjInfo || {}, d = E.diagnosticar(a, servico());
+    const a = S.answers, d = E.diagnosticar(a, servico());
     return {
       schemaVersion: "2.0", lead_id: S.id, timestamp: new Date().toISOString(),
-      contato: { nome: S.contato.nome, cnpj: S.contato.cnpj, email: S.contato.email, whatsapp: S.contato.whatsapp, whatsapp_corrigido: S.contato.whatsapp_corrigido || "" },
-      empresa: { razao_social: i.razao || "", nome_fantasia: i.fantasia || "", uf: i.uf || "", cidade: i.cidade || "", cnae: i.cnae || "", cnae_descricao: i.cnaeDesc || "", porte: i.porte || "", situacao: i.situacao || "", abertura: i.abertura || "", prestaServico: servico(), consulta_ok: !i.falhaConsulta },
-      respostas: { quem: a.quem, frase: a.frase, situacoes: a.situacoes, faturamento: a.faturamento, passo: a.passo },
-      respostas_texto: { quem: E.optLabel("quem", a.quem), frase: a.frase === "outro" ? "Outro: " + (a.frase_outro || "") : E.optLabel("frase", a.frase), situacoes: (a.situacoes || []).map(k => E.optLabel("situacoes", k)), faturamento: E.optLabel("faturamento", a.faturamento), passo: E.optLabel("passo", a.passo) },
+      contato: { nome: S.contato.nome, empresa: S.contato.empresa || "", email: S.contato.email, whatsapp: S.contato.whatsapp, whatsapp_corrigido: S.contato.whatsapp_corrigido || "" },
+      empresa: { nome: S.contato.empresa || "", modelo: a.modelo || "", modelo_texto: a.modelo === "outro" ? "Outro: " + (a.modelo_outro || "") : E.optLabel("modelo", a.modelo), prestaServico: servico() },
+      respostas: { modelo: a.modelo, quem: a.quem, frase: a.frase, situacoes: a.situacoes, faturamento: a.faturamento, passo: a.passo },
+      respostas_texto: { modelo: a.modelo === "outro" ? "Outro: " + (a.modelo_outro || "") : E.optLabel("modelo", a.modelo), quem: E.optLabel("quem", a.quem), frase: a.frase === "outro" ? "Outro: " + (a.frase_outro || "") : E.optLabel("frase", a.frase), situacoes: (a.situacoes || []).map(k => E.optLabel("situacoes", k)), faturamento: E.optLabel("faturamento", a.faturamento), passo: E.optLabel("passo", a.passo) },
       diagnostico: { score: d.score, nivel: d.nivel, nivel_nome: d.nivelInfo.nome, produto: d.produto, produto_nome: d.produtoInfo.nome, desejo: d.desejo, ajuste: d.ajuste, pontos: d.pontos, motivos: d.motivos, classe_faturamento: d.classe, urgencia: d.urgencia },
       aula: { titulo: (CFG.aula || {}).titulo || "", url: (CFG.aula || {}).url || "" },
       utm: S.utm, meta: { fbp: cookie("_fbp"), fbc: cookie("_fbc") }, page_url: location.origin + location.pathname

@@ -5,6 +5,18 @@
 
   // ───────── perguntas ─────────
   const Q = {
+    modelo: {
+      title: "Qual dessas opções melhor descreve o seu negócio?",
+      options: [
+        { id: "servicos", label: "Prestação de serviços" },
+        { id: "recorrentes", label: "Serviços recorrentes" },
+        { id: "digital", label: "Negócio digital" },
+        { id: "misto", label: "Serviços e produtos" },
+        { id: "comercio", label: "Comércio" },
+        { id: "industria", label: "Indústria" },
+        { id: "outro", label: "Outro", outro: true }
+      ]
+    },
     quem: {
       title: "Quem cuida do financeiro hoje?",
       options: [
@@ -64,7 +76,7 @@
       ]
     }
   };
-  const STEPS = ["quem", "frase", "situacoes", "faturamento", "passo", "contato"];
+  const STEPS = ["modelo", "quem", "frase", "situacoes", "faturamento", "passo", "contato"];
   const optLabel = (q, id) => { const o = Q[q] && Q[q].options.find(x => x.id === id); return o ? o.label : ""; };
 
   // ───────── níveis e produtos ─────────
@@ -86,6 +98,11 @@
 
   // Situações que contradizem o nível declarado (derrubam um nível, só uma vez)
   const CONTRADIZ = { 4: ["mistura", "rentab", "previsao", "feeling", "retirada", "repasses"], 3: ["mistura"] };
+
+  // ───────── modelo de negócio → presta serviço? (substitui o CNAE enquanto o CNPJ está fora do formulário)
+  // true = serviço, false = vende produto, null = misto ou não dá para saber
+  const MODELO_SERVICO = { servicos: true, recorrentes: true, digital: true, misto: null, comercio: false, industria: false, outro: null };
+  const servicoDoModelo = m => (m in MODELO_SERVICO ? MODELO_SERVICO[m] : null);
 
   // ───────── CNAE: prestação de serviço ─────────
   // Por divisão (2 primeiros dígitos). true = serviço, false = não, null = ambíguo.
@@ -347,5 +364,5 @@
       (sit ? `\n\nSituações da rotina:\n${sit}` : "") + `\n\nQuero falar com um especialista.`;
   }
 
-  window.FZ_ENGINE = { descricao, pontos, ajuda, dica, Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
+  window.FZ_ENGINE = { servicoDoModelo, descricao, pontos, ajuda, dica, Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
 })();
