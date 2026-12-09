@@ -11,9 +11,9 @@
         { id: "servicos", label: "Prestação de serviços" },
         { id: "recorrentes", label: "Serviços recorrentes" },
         { id: "digital", label: "Negócio digital" },
-        { id: "misto", label: "Serviços e produtos" },
-        { id: "comercio", label: "Comércio" },
-        { id: "industria", label: "Indústria" },
+        { id: "misto", label: "Serviços e produtos físicos" },
+        { id: "comercio", label: "Comércio local" },
+        { id: "industria", label: "Indústria / Fábrica" },
         { id: "outro", label: "Outro", outro: true }
       ]
     },
