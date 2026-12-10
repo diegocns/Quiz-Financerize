@@ -167,7 +167,6 @@
       return `<button type="button" class="opt ${q.multi ? "multi" : ""} ${sel ? "sel" : ""}" data-v="${o.id}" aria-pressed="${sel}"><span class="dot">${q.multi ? ICON.check : ""}</span><span>${esc(o.label)}</span></button>`;
     }).join("");
     shell(`<main class="q fade">
-      <div class="step">Pergunta ${idx} de ${NQ}</div>
       <h2>${esc(q.title)}</h2>${q.helper ? `<p class="helper">${esc(q.helper)}</p>` : ""}
       <div class="opts">${opts}</div>
       ${q.options.some(o => o.outro) ? `<div class="outro-box" id="outroBox" ${cur === "outro" ? "" : "hidden"}><textarea class="input" id="outroTxt" rows="3" maxlength="200" placeholder="Conte em poucas palavras como é hoje">${esc(S.answers[qid + "_outro"] || "")}</textarea><span class="outro-count" id="outroCount">${(S.answers[qid + "_outro"] || "").length}/200</span></div>` : ""}

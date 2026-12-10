@@ -394,3 +394,7 @@ form { display: grid; gap: 14px; }
 .tel-form .btn { width: auto; padding: 11px 18px; flex: none; }
 .tel-conf .hint:empty { display: none; }
 [data-theme="light"] .tel-link { color: var(--blue); }
+
+/* intro sem o bônus: conteúdo centralizado na altura da tela */
+.is-intro .wrap { min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+.is-intro .intro { margin: auto 0; padding-top: 0; padding-bottom: 8vh; }
