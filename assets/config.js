@@ -1,7 +1,7 @@
 // Configuração do quiz. Edite aqui sem mexer no app.js.
 window.FZ_CONFIG = {
   // WhatsApp comercial (só números, com DDI 55). CONFERIR: 556184062589 ou 5561982761789.
-  whatsapp: "556184062589",
+  whatsapp: "5561982761789",
 
   // Webhook (n8n). Vazio = não envia (o lead aparece só no console).
   // Para religar: "https://nutri-n8n-blueocean.hrkyv4.easypanel.host/webhook/financerize-quiz-diagnostico-v1"
