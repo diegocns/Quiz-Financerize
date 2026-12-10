@@ -396,5 +396,24 @@ form { display: grid; gap: 14px; }
 [data-theme="light"] .tel-link { color: var(--blue); }
 
 /* intro sem o bônus: conteúdo centralizado na altura da tela */
-.is-intro .wrap { min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
-.is-intro .intro { margin: auto 0; padding-top: 0; padding-bottom: 8vh; }
+@media (min-width: 700px) {
+  .is-intro .wrap { min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+  .is-intro .intro { margin: auto 0; padding-top: 0; padding-bottom: 8vh; }
+}
+/* mobile: conteúdo logo abaixo do logo e a página termina no botão */
+@media (max-width: 699px) { .screen.is-intro { min-height: 0; } }
+
+/* score no mobile: tudo alinhado à esquerda e trilha em lista vertical */
+@media (max-width: 520px) {
+  .sc-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .sc-niv { text-align: left; }
+  .trilha { grid-template-columns: 1fr; gap: 0; margin-top: 6px; }
+  .trilha li { grid-template-columns: 4px 58px 1fr auto; grid-template-areas: "bar lvl name here"; align-items: center; column-gap: 12px; text-align: left; padding: 9px 0; font-size: 14px; white-space: normal; border-top: 1px solid var(--line); }
+  .trilha li:first-child { border-top: 0; }
+  .trilha i { grid-area: bar; width: 4px; height: 22px; }
+  .trilha small { grid-area: lvl; font-size: 11px; }
+  .trilha li span { grid-area: name; }
+  .trilha em { grid-area: here; min-height: 0; }
+  .trilha em:empty { display: none; }
+  .trilha li.cur em { padding: 3px 8px; border-radius: 999px; background: rgba(255, 173, 51, .14); }
+}
