@@ -31,21 +31,40 @@
     /* eslint-disable */
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
     /* eslint-enable */
+    // sem PageView automático a cada troca de etapa e sem cliques automáticos (SubscribedButtonClick)
+    window.fbq.disablePushState = true;
+    window.fbq("set", "autoConfig", false, CFG.metaPixelId);
     window.fbq("init", CFG.metaPixelId); window.fbq("track", "PageView");
   }
   window.dataLayer = window.dataLayer || [];
-  const PX_STEP = { quem: "Quiz_P1_Quem", frase: "Quiz_P2_Frase", situacoes: "Quiz_P3_Situacoes", faturamento: "Quiz_P4_Faturamento", passo: "Quiz_P5_Passo" };
+  // Eventos do Pixel: PageView (carregamento), Quiz_Inicio, Quiz_P1..P6 (uma por pergunta), Quiz_Contato,
+  // Lead (envio do formulário), Quiz_Resultado, Contact (clique no WhatsApp) e Quiz_WhatsApp_Corrigido
+  const PX_STEP = { modelo: "Quiz_P1_Modelo", quem: "Quiz_P2_Quem", frase: "Quiz_P3_Frase", situacoes: "Quiz_P4_Situacoes", faturamento: "Quiz_P5_Faturamento", passo: "Quiz_P6_Passo" };
+  const onlyDigits = v => String(v || "").replace(/\D/g, "");
+  function pixelUserData() {
+    // correspondência avançada: o Pixel normaliza e criptografa (SHA-256) antes de enviar
+    const c = S.contato || {}, partes = String(c.nome || "").trim().toLowerCase().split(/\s+/);
+    const tel = onlyDigits(c.whatsapp_corrigido || c.whatsapp);
+    const ud = { external_id: S.id, country: "br" };
+    if (c.email) ud.em = String(c.email).trim().toLowerCase();
+    if (tel) ud.ph = "55" + tel;
+    if (partes[0]) ud.fn = partes[0];
+    if (partes.length > 1) ud.ln = partes[partes.length - 1];
+    return ud;
+  }
   function pixel(event, p) {
     if (!window.fbq) return;
-    const custom = n => window.fbq("trackCustom", n, {});
+    const custom = (n, data) => window.fbq("trackCustom", n, data || {});
+    const a = S.answers || {};
     if (event === "wizard_start") custom("Quiz_Inicio");
-    else if (event === "step_completed" && PX_STEP[p.step]) custom(PX_STEP[p.step]);
+    else if (event === "step_completed" && PX_STEP[p.step]) custom(PX_STEP[p.step], { resposta: [].concat(a[p.step] || []).join(",") });
     else if (event === "form_view") custom("Quiz_Contato");
     else if (event === "lead_submitted") {
-      // Lead só para prestação de serviço confirmada; os demais viram evento próprio
-      if (p.servico === true) window.fbq("track", "Lead", { content_name: "Quiz Diagnóstico" }, { eventID: S.id });
-      else custom(p.servico === false ? "Quiz_Lead_NaoServico" : "Quiz_Lead_ServicoIndefinido");
-    } else if (event === "cta_click") window.fbq("track", "Contact", { content_name: "Quiz WhatsApp" }, { eventID: S.id + "_wa" });
+      window.fbq("init", CFG.metaPixelId, pixelUserData());
+      window.fbq("track", "Lead", { content_name: "Quiz Diagnóstico", content_category: a.modelo || "", modelo: a.modelo || "", faturamento: a.faturamento || "", nivel: p.nivel, presta_servico: String(p.servico) }, { eventID: S.id });
+    } else if (event === "result_view") custom("Quiz_Resultado", { nivel: p.nivel, score: p.score });
+    else if (event === "cta_click") window.fbq("track", "Contact", { content_name: "Quiz WhatsApp Especialista" }, { eventID: S.id + "_wa" });
+    else if (event === "whatsapp_corrigido") { window.fbq("init", CFG.metaPixelId, pixelUserData()); custom("Quiz_WhatsApp_Corrigido"); }
   }
   function track(event, props) {
     window.dataLayer.push(Object.assign({ event: "fz_" + event, quiz_id: S.id }, props || {}));

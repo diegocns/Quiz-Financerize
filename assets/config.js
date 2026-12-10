@@ -1,6 +1,6 @@
 // Configuração do quiz. Edite aqui sem mexer no app.js.
 window.FZ_CONFIG = {
-  // WhatsApp comercial (só números, com DDI 55). CONFERIR: 556184062589 ou 5561982761789.
+  // WhatsApp do SDR (Rafael), só números com DDI 55.
   whatsapp: "5561982761789",
 
   // Webhook (n8n). Vazio = não envia (o lead aparece só no console).
@@ -8,8 +8,8 @@ window.FZ_CONFIG = {
   // (o fluxo do n8n precisa ser adaptado ao payload 2.0 antes).
   webhookUrl: "",
 
-  // Meta Pixel. Vazio = desligado. ID anterior: 1345203743521733
-  metaPixelId: "",
+  // Meta Pixel "Pixel Financerize" (BM Financerize). Vazio = desligado.
+  metaPixelId: "1345203743521733",
 
   // Aula bônus (entregue pelo WhatsApp depois do formulário, não aparece no resultado)
   aula: {
