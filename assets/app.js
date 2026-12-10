@@ -362,7 +362,7 @@
     const trilha = E.NIVEIS.map(n => `<li class="${n.n === d.nivel ? "cur" : n.n < d.nivel ? "past" : ""}"><em>${n.n === d.nivel ? "Você está aqui" : ""}</em><i></i><small>Nível ${n.n}</small><span>${esc(n.curto)}</span></li>`).join("");
     const linhas = E.ajuda(a, d).map(r => `<div class="vs-row"><small>${esc(r.t)}</small><div class="vs-cells"><div class="c no"><span class="vs-ic">${ICON.x}</span><span>${esc(r.hoje)}</span></div><div class="c yes"><span class="vs-ic">${ICON.check}</span><span>${esc(r.com)}</span></div></div></div>`).join("");
     const dc = E.dica(d), aula = CFG.aula || {};
-    const wa = waUrl(E.mensagemWhatsApp(a, empresa || "(não informado)", d));
+    const wa = waUrl(E.mensagemWhatsApp(a, empresa || "(não informado)", d, titleCase((S.contato.nome || "").trim())));
 
     shell(`<main class="result">
       <section class="r-hero rv" style="--d:0s">

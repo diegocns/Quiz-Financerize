@@ -358,10 +358,20 @@
   };
   const dica = d => DICA[d.nivel];
 
-  function mensagemWhatsApp(a, empresa, d) {
+  function mensagemWhatsApp(a, empresa, d, nome) {
+    const resp = q => a[q] === "outro" ? "Outro: " + (a[q + "_outro"] || "").trim() : optLabel(q, a[q]);
     const sit = d.situacoes.map(k => "- " + situacaoLabel(k, d.servico)).join("\n");
-    return `Olá! Fiz o diagnóstico financeiro.\n\nEmpresa: ${empresa}\nNível: ${d.nivelInfo.nome}\nScore: ${d.score}/100` +
-      (sit ? `\n\nSituações da rotina:\n${sit}` : "") + `\n\nQuero falar com um especialista.`;
+    const linhas = [
+      nome && `Nome: ${nome}`,
+      `Empresa: ${empresa}`,
+      a.modelo && `Negócio: ${resp("modelo")}`,
+      a.faturamento && `Faturamento mensal: ${resp("faturamento")}`,
+      a.quem && `Quem cuida do financeiro: ${resp("quem")}`,
+      a.frase && `Hoje: ${resp("frase")}`
+    ].filter(Boolean).join("\n");
+    return `Olá! Fiz o diagnóstico financeiro.\n\n${linhas}\n\nNível: ${d.nivelInfo.nome}\nScore: ${d.score}/100` +
+      (sit ? `\n\nSituações da rotina:\n${sit}` : "") +
+      (a.passo ? `\n\nO que busco: ${resp("passo")}` : "") + `\n\nQuero falar com um especialista.`;
   }
 
   window.FZ_ENGINE = { servicoDoModelo, descricao, pontos, ajuda, dica, Q, STEPS, NIVEIS, PRODUTOS, optLabel, prestaServico, diagnosticar, comparativo, ajusteTexto, situacaoLabel, NIVEL_TXT, NIVEL_REBAIXADO, PROXIMO, mensagemWhatsApp };
