@@ -11,7 +11,7 @@ window.FZ_CONFIG = {
   // Meta Pixel "Pixel Financerize" (BM Financerize). Vazio = desligado.
   metaPixelId: "1345203743521733",
 
-  // Aula bônus (entregue pelo WhatsApp depois do formulário, não aparece no resultado)
+  // Aula: não aparece na página; vai no payload para a automação enviar no dia seguinte (surpresa)
   aula: {
     titulo: "Aula de gestão financeira com Gabriel Tarhun",
     duracao: "1h39 de aula",

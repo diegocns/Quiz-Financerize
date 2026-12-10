@@ -131,7 +131,7 @@
   window.addEventListener("hashchange", route);
 
   // ───────── intro ─────────
-  const ROT = ["Diagnóstico financeiro gratuito", "Leva menos de 2 minutos", "Resultado na hora", "Aula bônus no WhatsApp e no e-mail"];
+  const ROT = ["Diagnóstico financeiro gratuito", "Leva menos de 2 minutos", "Resultado na hora", "Veja o que ajustar no financeiro"];
   let rotTimer = null;
   function startRotator() {
     clearInterval(rotTimer);
@@ -145,23 +145,12 @@
   }
   function renderIntro() {
     track("page_view");
-    const aula = CFG.aula || {};
     shell(`<main class="intro fade">
       <span class="eyebrow live"><i class="pulse"></i><span class="rot" id="rot">${ROT[0]}</span></span>
       <h1>Descubra em que nível está o <span class="hl">financeiro da sua empresa</span></h1>
       <p class="lead">Em 2 minutos, faça o diagnóstico gratuito e veja, ponto a ponto, o que você precisa ajustar no financeiro para ter mais controle e lucro.</p>
       <button class="btn cta" id="start" type="button">Começar meu diagnóstico ${ICON.arrow}</button>
 
-      <section class="bonus" aria-label="Bônus">
-        <span class="tag">${ICON.gift} Bônus ao concluir</span>
-        <h2>Aula de gestão financeira com <span class="hl">Gabriel Tarhun</span></h2>
-        <p>Enviamos a aula completa no seu WhatsApp e no seu e-mail.</p>
-        <div class="bonus-video" aria-hidden="true">
-          <img class="bv-mark" src="assets/logo-financerize-branco.svg" alt="" />
-          <span class="bonus-play">${ICON.play}</span>
-          <span class="bv-foot"><b>Gestão financeira</b><span>${esc(aula.duracao || "")}</span></span>
-        </div>
-      </section>
     </main>`, { cls: "is-intro" });
     startRotator();
     $("start").onclick = () => {
@@ -252,7 +241,7 @@
       <div class="teaser">
         <div class="tz-row">
           <div class="tz-score" aria-hidden="true"><b class="blur" id="tzn">2</b></div>
-          <div><span class="eyebrow live"><i class="pulse"></i>Diagnóstico pronto</span><h2>Seu nível já foi calculado</h2><p>Preencha para ver o resultado e receber a aula no WhatsApp e no e-mail.</p></div>
+          <div><span class="eyebrow live"><i class="pulse"></i>Diagnóstico pronto</span><h2>Seu nível já foi calculado</h2><p>Preencha para ver o resultado do seu diagnóstico.</p></div>
         </div>
       </div>
       <form id="f" novalidate>
@@ -260,7 +249,7 @@
         <div class="field"><label for="empresa">Nome da empresa</label><input class="input" id="empresa" autocomplete="organization" placeholder="Nome da sua empresa" value="${esc(c.empresa)}" /><span class="hint" id="h-empresa"></span></div>
         <div class="field"><label for="email">E-mail</label><input class="input" id="email" type="email" autocomplete="email" placeholder="voce@empresa.com.br" value="${esc(c.email)}" /><span class="hint" id="h-email"></span></div>
         <div class="field"><label for="whatsapp">WhatsApp</label><input class="input" id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" value="${esc(c.whatsapp)}" /><span class="hint" id="h-whatsapp"></span></div>
-        <p class="consent">Ao continuar, você recebe a aula e o contato de um especialista pelo WhatsApp. <a href="${esc(CFG.privacyUrl || "#")}" target="_blank" rel="noopener">Política de privacidade</a></p>
+        <p class="consent">Ao continuar, você pode receber o contato de um especialista pelo WhatsApp. <a href="${esc(CFG.privacyUrl || "#")}" target="_blank" rel="noopener">Política de privacidade</a></p>
       </form>
     </main>
     <div class="sticky"><div class="wrap"><div class="nav"><button class="btn ghost" id="back" type="button">Voltar</button><button class="btn cta" id="send" type="button">Ver meu diagnóstico</button></div></div></div>`,
@@ -361,7 +350,7 @@
 
     const trilha = E.NIVEIS.map(n => `<li class="${n.n === d.nivel ? "cur" : n.n < d.nivel ? "past" : ""}"><em>${n.n === d.nivel ? "Você está aqui" : ""}</em><i></i><small>Nível ${n.n}</small><span>${esc(n.curto)}</span></li>`).join("");
     const linhas = E.ajuda(a, d).map(r => `<div class="vs-row"><small>${esc(r.t)}</small><div class="vs-cells"><div class="c no"><span class="vs-ic">${ICON.x}</span><span>${esc(r.hoje)}</span></div><div class="c yes"><span class="vs-ic">${ICON.check}</span><span>${esc(r.com)}</span></div></div></div>`).join("");
-    const dc = E.dica(d), aula = CFG.aula || {};
+    const dc = E.dica(d);
     const wa = waUrl(E.mensagemWhatsApp(a, empresa || "(não informado)", d, titleCase((S.contato.nome || "").trim())));
 
     shell(`<main class="result">
@@ -397,27 +386,17 @@
         <div><span class="k">Dica extra</span><b>${esc(dc.t)}</b><p>${esc(dc.d)}</p></div>
       </section>
 
-      <section class="aula rv" style="--d:.48s">
-        <div class="aula-head"><span class="tag">${ICON.gift} Seu bônus está a caminho</span></div>
-        <h2>Aula completa de gestão financeira com <span class="hl">Gabriel Tarhun</span></h2>
-        <div class="aula-env">
-          <span class="env"><span class="env-ic wa">${ICON.wa}</span>WhatsApp</span>
-          <span class="env"><span class="env-ic mail">${ICON.mail}</span>E-mail</span>
-        </div>
+<section class="cta-card rv" style="--d:.48s">
+        <h2>Quer entender como aplicar isso na sua empresa?</h2>
+        <a class="btn cta cta-live" href="${wa}" target="_blank" rel="noopener" data-cta="resultado">${ICON.wa} Fale com um especialista</a>
         <div class="tel-conf" id="telConf">
-          <p class="tel-show">Enviamos para <b id="telAtual">${esc(S.contato.whatsapp_corrigido || S.contato.whatsapp || "")}</b> · <button type="button" class="tel-link" id="telEdit">Não é esse número? Corrigir</button></p>
+          <p class="tel-show">Vamos falar com você no <b id="telAtual">${esc(S.contato.whatsapp_corrigido || S.contato.whatsapp || "")}</b> · <button type="button" class="tel-link" id="telEdit">Não é esse número? Corrigir</button></p>
           <div class="tel-form" id="telForm" hidden>
             <input class="input" id="telNovo" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" />
             <button type="button" class="btn" id="telSalvar">Salvar</button>
           </div>
           <span class="hint" id="telHint"></span>
         </div>
-        <p class="aula-note">Fique de olho: a aula chega em instantes. Assista antes de falar com o especialista e aproveite ainda mais a conversa.</p>
-      </section>
-
-      <section class="cta-card rv" style="--d:.58s">
-        <h2>Quer entender como aplicar isso na sua empresa?</h2>
-        <a class="btn cta cta-live" href="${wa}" target="_blank" rel="noopener" data-cta="resultado">${ICON.wa} Fale com um especialista</a>
       </section>
     </main>`, { wide: true });
     app.querySelectorAll("[data-cta]").forEach(el => el.addEventListener("click", () => track("cta_click", { where: el.dataset.cta })));
@@ -437,7 +416,7 @@
         $("telAtual").textContent = novo;
         sendCorrecao();
       }
-      telHint.textContent = "Pronto! A aula vai para esse número."; telHint.className = "hint ok";
+      telHint.textContent = "Pronto! Vamos falar com você nesse número."; telHint.className = "hint ok";
     };
 
     // contagem do score e barra
